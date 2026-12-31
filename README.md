@@ -38,11 +38,11 @@ flowchart LR
 
 | 姓名 | GitHub | 角色 |
 |---|---|---|
-| 马天航 | [@maaath117](https://github.com/maaath117) | 组长 · 底座 + Agent 1 |
-| 陈嘉烨 | [@Fr4nk-ciuu](https://github.com/Fr4nk-ciuu) | 成员（待认领） |
-| 何炎锋 | [@yengh350-dev](https://github.com/yengh350-dev) | 成员（待认领） |
-| 潘睿祺 | [@panruiqi81](https://github.com/panruiqi81) | 成员（待认领） |
-| 陆文雨 | [@Emily-0717](https://github.com/Emily-0717) | 成员（待认领） |
+| 马天航 | [@maaath117](https://github.com/maaath117) | 组长 · 底座 + Agent 1 地区清单匹配 |
+| 陈嘉烨 | [@Fr4nk-ciuu](https://github.com/Fr4nk-ciuu) | 成员 B · Agent 3 变更影响（已合并接入） |
+| 陆文雨 | [@Emily-0717](https://github.com/Emily-0717) | Agent 2 材料核对（PR #1 待接入） |
+| 潘睿祺 | [@panruiqi81](https://github.com/panruiqi81) | 成员 C · Agent 4 一次告知草稿（PR #2 待接入） |
+| 何炎锋 | [@yengh350-dev](https://github.com/yengh350-dev) | 待认领 |
 
 ## 四人分工与 7 个自研 Skill
 
@@ -89,8 +89,8 @@ fsg-onboarding/
 - [x] 选题确定与开题分工
 - [x] 数据 schema + 四路委托契约（六字段）+ 接口约定（`docs/03-接口与数据约定.md`）
 - [x] 组长部分：底座三件套（编排调度器 / 委托契约校验器 / 审计日志器）+ Agent 1 地区清单匹配
+- [x] 成员 B：Agent 3 变更影响（`agents/member_b/` + `skills/change_impact/`，已合并；组长在 `agents/agent3_change_impact.py` 加适配层接入）
 - [ ] 成员 A：Agent 2 材料核对（替换 `agents/agent2_material_check.py`）
-- [ ] 成员 B：Agent 3 变更影响（替换 `agents/agent3_change_impact.py`）
 - [ ] 成员 C：Agent 4 一次告知草稿（替换 `agents/agent4_notice_draft.py`）
 - [ ] 全链路 `notice_ready` + 回归用例补全
 - [ ] 治理演练（越权 / 版本错 / 未决项）+ 审计倒查演示
@@ -101,8 +101,9 @@ fsg-onboarding/
 技术选型：**Python 3.10+，仅标准库**（零第三方依赖，clone 即跑）。在仓库根目录执行：
 
 ```bash
-python run_demo.py                                          # 跑 6 个合成员工：路由 / 短路 / 降级 / 审计日志
-python -m unittest discover -s eval -p "test_*.py" -v       # 回归用例（组长部分 17 条）
+python run_demo.py                                              # 跑 6 个合成员工：路由 / 短路 / 降级 / 审计日志
+python -m unittest discover -s eval -p "test_*.py" -v           # 主链路回归用例（23 条）
+python -m unittest discover -s agents/member_b/tests -t . -v    # 成员 B 变更影响工具包自带用例（25 条）
 ```
 
-当前状态：能锁上版本的员工走到「正在核实」（成员 A/B/C 还是占位实现）；锁不上版本的员工直接短路为「待区域确认」——这是设计好的安全行为，不是 bug。
+当前状态：Agent 1、Agent 3 已真实实现；Agent 2 / Agent 4 还是占位。所以能锁上版本的员工会走到「正在核实」（成员 A / C 未接入），锁不上的员工直接短路为「待区域确认」——这是设计好的安全行为，不是 bug。

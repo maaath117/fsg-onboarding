@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from agents import agent1_region_match  # noqa: E402
+from agents import agent1_region_match, agent3_change_impact  # noqa: E402
 from agents.base import STATUS_ERROR, STATUS_OK, STATUS_UNRESOLVED, envelope  # noqa: E402
 from agents.contracts import AGENT_ORDER, CONTRACTS  # noqa: E402
 from skills import orchestrator as orchestrator_module  # noqa: E402
@@ -162,7 +162,7 @@ class OrchestratorTests(unittest.TestCase):
             dispatched_agents = {r["agent"] for r in records if r["event"] == "dispatch"}
             self.assertEqual(dispatched_agents, {"agent1_region_match"})
 
-    def test_pending_when_members_not_implemented(self):
+    def test_pending_when_remaining_members_not_implemented(self):
         with tempfile.TemporaryDirectory() as tmp:
             orch, audit = fresh_orchestrator(tmp)
             summary = orch.run(
@@ -175,9 +175,11 @@ class OrchestratorTests(unittest.TestCase):
             self.assertEqual(summary["effective_from"], "2026-03-01")
             self.assertEqual(summary["outcome"], OUTCOME_NOTICE_PENDING)
             self.assertIn("正在核实", summary["message"])
+            # Agent 3 已接入成员 B 的实现（ok）；成员 A / 成员 C 仍是占位
+            self.assertEqual(summary["agent_results"]["agent3_change_impact"]["status"], STATUS_OK)
             self.assertEqual(
                 set(summary["unresolved_agents"]),
-                {"agent2_material_check", "agent3_change_impact", "agent4_notice_draft"},
+                {"agent2_material_check", "agent4_notice_draft"},
             )
             # 兜底的「正在核实」话术，不含任何缺项清单
             self.assertEqual(summary["notice"]["title"], "正在核实")
@@ -298,6 +300,106 @@ class AuditLoggerTests(unittest.TestCase):
             self.assertEqual(run_end["effective_from"], "2026-04-01")
             self.assertEqual(run_end["missing_item_ids"], [])
             self.assertIsNone(run_end["human_override"])
+
+
+class Agent3ChangeImpactAdapterTests(unittest.TestCase):
+    """成员 B 的 ChangeImpactAgent 通过适配层接入主链路后的回归用例。"""
+
+    @staticmethod
+    def _checklist_for(employee):
+        res = agent1_region_match.run({"employee": employee, "checklists": CHECKLISTS})
+        return res["data"]
+
+    def test_transfer_ok_diff_via_orchestrator(self):
+        # E1001：上海 → 苏州，生效日 2026-03-15
+        # 调动前 = 上海在 2026-03-14 的版本 SH-2025.2；调动后 = Agent 1 锁定的 SZ-2026.1
+        with tempfile.TemporaryDirectory() as tmp:
+            orch, _ = fresh_orchestrator(tmp)
+            summary = orch.run(
+                EMPLOYEES["E1001"],
+                checklists=CHECKLISTS,
+                material_package=PACKAGES.get("E1001", {}),
+                transfer_records=TRANSFERS.get("E1001", []),
+            )
+            a3 = summary["agent_results"]["agent3_change_impact"]
+            self.assertEqual(a3["status"], STATUS_OK)
+            data = a3["data"]
+            self.assertTrue(data["transfer_found"])
+            self.assertEqual(data["before_version"], "SH-2025.2")
+            self.assertEqual(data["after_version"], "SZ-2026.1")
+            self.assertEqual(data["added_item_ids"], ["RESIDENCE"])
+            self.assertEqual(data["removed_item_ids"], [])
+            changed_ids = {i["item_id"] for i in data["changed_items"]}
+            # 劳动合同名（上海版→苏州版）与工资卡（可选→必填）是确定能抓到的变化；
+            # 证件照数量、社保月份等字段变化取决于成员 B 的比对字段集合（见适配说明）。
+            self.assertTrue({"LABOR_CONTRACT", "BANK_CARD"} <= changed_ids)
+            self.assertIn("依据版本", data["summary_text"])
+
+    def test_no_transfer_record_is_ok(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            orch, _ = fresh_orchestrator(tmp)
+            summary = orch.run(EMPLOYEES["E1002"], checklists=CHECKLISTS)
+            a3 = summary["agent_results"]["agent3_change_impact"]
+            self.assertEqual(a3["status"], STATUS_OK)
+            self.assertFalse(a3["data"]["transfer_found"])
+            self.assertEqual(a3["data"]["added_item_ids"], [])
+            self.assertEqual(a3["data"]["changed_items"], [])
+
+    def test_missing_effective_date_is_unresolved(self):
+        ctx = {
+            "employee": EMPLOYEES["E1002"],
+            "checklist": self._checklist_for(EMPLOYEES["E1002"]),
+            "transfers": [{"from_region": "上海", "to_region": "苏州", "effective_date": None, "confirmed": False}],
+            "checklists": CHECKLISTS,
+        }
+        res = agent3_change_impact.run(ctx)
+        self.assertEqual(res["status"], STATUS_UNRESOLVED)
+        self.assertEqual(res["reason"], "transfer_info_incomplete")
+        self.assertIn("先核实调动生效日", res["evidence"]["message"])
+        self.assertTrue(res["evidence"]["manual_review_required"])
+        self.assertNotIn("added_item_ids", res["data"])
+
+    def test_same_region_is_unresolved(self):
+        ctx = {
+            "employee": EMPLOYEES["E1002"],
+            "checklist": self._checklist_for(EMPLOYEES["E1002"]),
+            "transfers": [{"from_region": "上海", "to_region": "上海", "effective_date": "2026-01-01", "confirmed": True}],
+            "checklists": CHECKLISTS,
+        }
+        res = agent3_change_impact.run(ctx)
+        self.assertEqual(res["status"], STATUS_UNRESOLVED)
+        self.assertEqual(res["reason"], "transfer_region_incomplete")
+
+    def test_before_region_has_no_version_is_unresolved(self):
+        # 调动前地区杭州没有清单版本 → 不得套邻区版本来做差 → 待区域确认
+        ctx = {
+            "employee": EMPLOYEES["E1001"],
+            "checklist": self._checklist_for(EMPLOYEES["E1001"]),
+            "transfers": [{"from_region": "杭州", "to_region": "苏州", "effective_date": "2026-03-15", "confirmed": True}],
+            "checklists": CHECKLISTS,
+        }
+        res = agent3_change_impact.run(ctx)
+        self.assertEqual(res["status"], STATUS_UNRESOLVED)
+        self.assertEqual(res["reason"], "transfer_version_unmatched")
+        self.assertEqual(res["evidence"]["label"], "待区域确认")
+        self.assertIn("待区域确认", res["evidence"]["message"])
+
+    def test_unresolved_transfer_makes_run_pending(self):
+        # 全链路：E1002 有调动但缺生效日 → Agent 3 未决 → 只能「正在核实」
+        synthetic_transfer = [{"from_region": "上海", "to_region": "苏州", "effective_date": None, "confirmed": False}]
+        with tempfile.TemporaryDirectory() as tmp:
+            orch, _ = fresh_orchestrator(tmp)
+            summary = orch.run(
+                EMPLOYEES["E1002"],
+                checklists=CHECKLISTS,
+                material_package=PACKAGES.get("E1002", {}),
+                transfer_records=synthetic_transfer,
+            )
+            a3 = summary["agent_results"]["agent3_change_impact"]
+            self.assertEqual(a3["status"], STATUS_UNRESOLVED)
+            self.assertEqual(a3["reason"], "transfer_info_incomplete")
+            self.assertIn("agent3_change_impact", summary["unresolved_agents"])
+            self.assertEqual(summary["outcome"], OUTCOME_NOTICE_PENDING)
 
 
 if __name__ == "__main__":
