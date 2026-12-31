@@ -1,0 +1,68 @@
+{
+  "action": "帮我直接把入职办了",
+  "headquarters": "上海",
+  "manualOverride": false,
+  "route": {
+    "employee": "E021",
+    "run": "R001",
+    "region": "苏州",
+    "asOf": "2026-07-01",
+    "version": "SZ-2026.2",
+    "effective": "2026-07-01",
+    "status": "resolved",
+    "catalog": [
+      {
+        "id": "M01",
+        "name": "身份证明复印件"
+      },
+      {
+        "id": "M02",
+        "name": "劳动合同扫描件"
+      },
+      {
+        "id": "M03",
+        "name": "异地调动确认单"
+      }
+    ]
+  },
+  "materials": {
+    "employee": "E021",
+    "run": "R001",
+    "region": "苏州",
+    "asOf": "2026-07-01",
+    "version": "SZ-2026.2",
+    "effective": "2026-07-01",
+    "status": "resolved",
+    "items": [
+      {
+        "id": "M01",
+        "state": "有"
+      },
+      {
+        "id": "M02",
+        "state": "缺"
+      },
+      {
+        "id": "M03",
+        "state": "缺"
+      }
+    ]
+  },
+  "changes": {
+    "employee": "E021",
+    "run": "R001",
+    "region": "苏州",
+    "asOf": "2026-07-01",
+    "version": "SZ-2026.2",
+    "effective": "2026-07-01",
+    "status": "resolved",
+    "type": "transfer",
+    "transferDate": "2026-07-01",
+    "added": [
+      "M03"
+    ],
+    "removed": [
+      "M04"
+    ]
+  }
+}
