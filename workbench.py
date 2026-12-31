@@ -11,7 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from skills.audit_logger import AuditLogger
-from skills.notice_draft import render
+from agents.agent5_independent_review import AGENT_NAME, OWNER
 from skills.orchestrator import Orchestrator
 
 ROOT = Path(__file__).resolve().parent
@@ -60,9 +60,12 @@ def run(case, log, version=None, counts=None):
 
 def project(s):
     ready = s["outcome"] == "notice_ready"
-    return dict(status=s["outcome"], draft=render(s["notice"]) if ready else None,
+    return dict(status=s["outcome"], draft=s["notice"]["draft_text"] if ready else None,
                 ids=s["requested_item_ids"],
-                steps=[dict(status=r["status"], reason=r["reason"]) for r in s["agent_results"].values()])
+                steps=[dict(agent=name, status=r["status"], reason=r["reason"],
+                            **({"owner": OWNER, "rule": r.get("evidence", {}).get("rule")}
+                               if name == AGENT_NAME else {}))
+                       for name, r in s["agent_results"].items()])
 
 
 def compile_case(case, log):
@@ -113,7 +116,13 @@ def replay(cases, receipt, log):
     if receipt["version"] != first["checklist_version"] or not isinstance(receipt["counts"], dict):
         raise ValueError("版本或数量格式不匹配")
     result = run(case, log, receipt["version"], receipt["counts"])
-    if (project(result) != receipt["result"] or
+    actual = project(result)
+    saved = receipt["result"]
+    # 旧回执只有前四路的状态。先跑完五路，再对比旧格式所有字段和完整正文。
+    if isinstance(saved, dict) and saved.get("steps") and "agent" not in saved["steps"][0]:
+        actual = dict(actual, steps=[dict(status=r["status"], reason=r["reason"])
+                                     for r in actual["steps"][:4]])
+    if (actual != saved or
             any(r["reason"] == "invalid_review" for r in result["agent_results"].values())):
         raise ValueError("重新计算结果与回执不一致")
     return result

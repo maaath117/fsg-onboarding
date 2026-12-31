@@ -60,7 +60,7 @@ def fresh_orchestrator(tmpdir: str, agents=None):
 
 
 class ContractValidatorTests(unittest.TestCase):
-    def test_all_four_contracts_have_six_fields(self):
+    def test_all_five_contracts_have_six_fields(self):
         for name in AGENT_ORDER:
             result = validate_contract(CONTRACTS[name])
             self.assertTrue(result["ok"], msg=f"{name} 契约不完整: {result['errors']}")
@@ -160,7 +160,7 @@ class OrchestratorTests(unittest.TestCase):
             skipped = [r for r in records if r["event"] == "short_circuit"]
             self.assertEqual(len(skipped), 1)
             self.assertEqual(skipped[0]["detail"]["skipped"],
-                             ["agent2_material_check", "agent3_change_impact", "agent4_notice_draft"])
+                             ["agent2_material_check", "agent3_change_impact", "agent4_notice_draft", "agent5_independent_review"])
             dispatched_agents = {r["agent"] for r in records if r["event"] == "dispatch"}
             self.assertEqual(dispatched_agents, {"agent1_region_match"})
 
@@ -181,7 +181,7 @@ class OrchestratorTests(unittest.TestCase):
             self.assertEqual(summary["agent_results"]["agent3_change_impact"]["status"], STATUS_OK)
             self.assertEqual(
                 set(summary["unresolved_agents"]),
-                {"agent2_material_check", "agent4_notice_draft"},
+                {"agent2_material_check", "agent4_notice_draft", "agent5_independent_review"},
             )
             # 兜底的「正在核实」话术，不含任何缺项清单
             self.assertEqual(summary["notice"]["title"], "正在核实")

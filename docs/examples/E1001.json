@@ -28,20 +28,31 @@
     ],
     "steps": [
       {
+        "agent": "agent1_region_match",
         "status": "ok",
         "reason": null
       },
       {
+        "agent": "agent2_material_check",
         "status": "ok",
         "reason": null
       },
       {
+        "agent": "agent3_change_impact",
         "status": "ok",
         "reason": null
       },
       {
+        "agent": "agent4_notice_draft",
         "status": "ok",
         "reason": null
+      },
+      {
+        "agent": "agent5_independent_review",
+        "status": "ok",
+        "reason": null,
+        "owner": "成员 D · 何炎锋",
+        "rule": "all_checks_passed"
       }
     ]
   }

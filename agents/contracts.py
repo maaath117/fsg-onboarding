@@ -1,4 +1,4 @@
-"""四路委托契约（六字段齐全）—— 组长定的"派活说明书"
+"""五路委托契约（六字段齐全）—— 组长定的"派活说明书"
 
 每个 agent 一份契约，必须写全六项，少一项委托契约校验器就不放行：
     goal               目标：让他干什么
@@ -19,6 +19,7 @@ AGENT_ORDER: tuple[str, ...] = (
     "agent2_material_check",
     "agent3_change_impact",
     "agent4_notice_draft",
+    "agent5_independent_review",
 )
 
 CONTRACTS: dict[str, dict[str, Any]] = {
@@ -141,5 +142,23 @@ CONTRACTS: dict[str, dict[str, Any]] = {
         "failure_behavior": (
             "前三路任一 status != ok → status=unresolved，只输出「正在核实」话术（说明哪些环节还在核实），绝不列缺项清单。"
         ),
+    },
+    "agent5_independent_review": {
+        "owner": "成员 D",
+        "maintainer": "何炎锋",
+        "goal": "独立复算应催材料，拦截错版、漏项、误催、差额错误和正文不一致。",
+        "context": "只读 employee、checklists、material_package、transfers、review 与前四路 upstream。",
+        "permissions": [
+            "只读清单、材料元数据、调动记录、顾问核数和候选草稿",
+            "只写内部复核判定、依据版本、条目编号和规则码",
+            "禁止读取原件、修改上游结果、对外发送或作入职结论",
+        ],
+        "expected_output": {
+            "status": "ok | unresolved | error",
+            "data": {"approved": "是否允许顾问预览", "version": "依据版本", "requested_ids": "复算的必交缺项"},
+            "evidence": "规则码与核验条目数，不携带正文或原件",
+        },
+        "completion_criteria": "四路均已决，地区版本、材料覆盖、调动差异、数量及正文全部一致。",
+        "failure_behavior": "未决、异常、契约缺失或复核失败均禁止出稿，员工侧仅显示正在核实。",
     },
 }

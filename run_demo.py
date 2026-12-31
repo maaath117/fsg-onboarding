@@ -11,6 +11,7 @@ import argparse
 import json
 from pathlib import Path
 
+from agents.agent5_independent_review import AGENT_NAME as REVIEWER, OWNER
 from skills.audit_logger import AuditLogger
 from skills.orchestrator import Orchestrator
 
@@ -53,6 +54,8 @@ def main() -> None:
         )
         for agent_name, res in summary["agent_results"].items():
             reason = f"  reason={res.get('reason')}" if res.get("reason") else ""
+            if agent_name == REVIEWER:
+                reason += f"  Agent 5 · {OWNER} · {res.get('evidence', {}).get('rule', '未通过')}"
             print(f"  {agent_name:<24} {STATUS_TEXT.get(res['status'], res['status']):<12}{reason}")
         if summary["checklist_version"]:
             print(f"  锁定版本: {summary['checklist_version']}（生效日 {summary['effective_from']}）")

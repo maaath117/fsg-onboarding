@@ -426,7 +426,13 @@ nav button[aria-pressed="true"] {
   gap: 12px;
   padding-bottom: 19px;
 }
+.timeline .review-owner {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+}
 .timeline li:last-child {
+  align-items: flex-start;
   padding-bottom: 0;
 }
 .timeline li:not(:last-child):after {

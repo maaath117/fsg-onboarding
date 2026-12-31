@@ -35,7 +35,8 @@ const art = `<svg viewBox="0 0 180 112" width="167" aria-hidden="true" stroke-li
 <g transform="rotate(-9 86 52)"><rect x="53" y="10" width="61" height="75" rx="4" fill="#fff"/><path d="M64 23h18m-18 9h39m-39 8h32" stroke="#7ea49a"/></g>
 <path d="M23 52q-2-6 4-6h101q5 0 6 6l8 38q1 5-5 5H40q-6 0-7-5z" fill="#c6e6d8"/>
 <path d="M44 59h21m-19 7h12" stroke="#639984"/><circle cx="124" cy="69" r="22" fill="#fff9e9"/><path d="m140 85 14 14" stroke-width="8"/><path d="M124 56v14l9 4" stroke="#a86a1d" stroke-width="3"/><path d="M143 13v11m-5-6h10M18 34h-7" stroke="#80b6a7"/></g></svg>`;
-const steps = ["地区清单匹配", "材料逐项核对", "调动影响分析", "一次告知草稿"];
+const steps = ["地区清单匹配", "材料逐项核对", "调动影响分析", "一次告知草稿", "独立复核"];
+const owners = ["组长 · 马天航", "成员 A · 陆文雨", "成员 B · 陈嘉烨", "成员 C · 潘睿祺", "成员 D · 何炎锋"];
 const tabs = ["材料核对", "版本对照", "审计记录"];
 const chip = (label, cls = "") =>
   `<span class="chip ${cls}">${esc(label)}</span>`;
@@ -221,6 +222,7 @@ function audit() {
     unreadable_items: "数量、版本或清晰度待核",
     transfer_conflict: "调动信息与确认状态待核",
     upstream_unresolved: "上游未决，隐藏清单",
+    invalid_review_result: "复核结论与当前草稿不符",
     independent_check_failed: "复核不一致，拦截草稿",
   };
   return (
@@ -229,7 +231,16 @@ function audit() {
     steps
       .map((name, i) => {
         const r = s.steps[i];
-        return `<div class="event"><b>${name}</b><small>${!r ? "区域版本未锁定，跳过" : r.status === "ok" ? ["锁定 " + esc(c.version), "逐项核对完成", c.impact.transfer_found ? esc(c.impact.before_version + " → " + c.version) : "无调动记录", "独立校验通过，必交缺项 " + s.ids.length + " 项"][i] : esc(reasons[r.reason] || r.reason || "待核实")}</small></div>`;
+        const results = [
+          "锁定 " + esc(c.version),
+          "逐项核对完成",
+          c.impact.transfer_found ? esc(c.impact.before_version + " → " + c.version) : "无调动记录",
+          "候选草稿生成完成",
+          "独立复核通过，必交缺项 " + s.ids.length + " 项",
+        ];
+        const message = !r ? "区域版本未锁定，跳过" : r.status === "ok"
+          ? results[i] : esc(reasons[r.reason] || r.reason || "待核实");
+        return `<div class="event"><b>Agent ${i + 1} · ${name}</b><small>${owners[i]}　${message}</small></div>`;
       })
       .join("") +
     "<h3>人工操作 · DESK-01</h3>" +
@@ -268,7 +279,12 @@ function side() {
       .map((name, i) => {
         const r = s.steps[i],
           ok = r?.status === "ok";
-        return `<li><span class="step ${ok ? "ok" : !r || i === 3 ? "neutral" : "warn"}">${ok ? icon("tick", 15) : i + 1}</span>${name}<small>${ok ? ["已锁定", "已核对", "已核对", "已生成"][i] : !r ? "已跳过" : i === 3 ? "已暂缓" : "待确认"}</small></li>`;
+        const label = ok ? ["已锁定", "已核对", "已核对", "已生成", "已通过"][i]
+          : !r ? "已跳过" : i === 3 ? "已暂缓"
+          : i === 4 ? (r.reason === "upstream_unresolved" ? "待上游" : "已拦截") : "待确认";
+        const tone = ok ? "ok" : !r || i === 3 || (i === 4 && r.reason === "upstream_unresolved") ? "neutral" : "warn";
+        const title = i === 4 ? `<span>Agent 5 · ${name}<small class="review-owner">${owners[i]}</small></span>` : name;
+        return `<li><span class="step ${tone}">${ok ? icon("tick", 15) : i + 1}</span>${title}<small>${label}</small></li>`;
       })
       .join("") +
     "</ol></article>"
@@ -384,7 +400,7 @@ $("close").onclick = closeDialog;
 $("help").onclick = () =>
   openDialog(
     "三分钟演示",
-    `<p><b>1　打开 E1001</b>，在“版本对照”查看照片数量、社保月份和银行卡要求的变化。</p><p><b>2　模拟复核</b>，把照片有效数量选为 1，合同选为已核实齐全。观察三项补件如何一次出现。再点缺件登记补交。</p><p><b>3　切换 E1002、E1003 和 E1009</b>，分别验证选交不催、无版本短路和调动未确认。</p><p>本页使用 Python 预计算的合成案例。刷新会清除本次操作，可在“审计记录”导出回执。工作台只供顾问演练，请勿将整页或内部回执转交员工。</p>`,
+    `<p><b>1　打开 E1001</b>，在“版本对照”查看照片数量、社保月份和银行卡要求的变化。</p><p><b>2　模拟复核</b>，把照片有效数量选为 1，合同选为已核实齐全。查看成员 D 何炎锋负责的 Agent 5 如何核对版本、数量与正文，再一次列齐三项补件。再点缺件登记补交。</p><p><b>3　切换 E1002、E1003 和 E1009</b>，分别验证选交不催、无版本短路和调动未确认。</p><p>本页使用 Python 预计算的合成案例。刷新会清除本次操作，可在“审计记录”导出回执。工作台只供顾问演练，请勿将整页或内部回执转交员工。</p>`,
   );
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button");

@@ -11,7 +11,7 @@ from skills.audit_trace import trace_employee
 from skills.orchestrator import DEFAULT_AGENTS, Orchestrator
 from workbench import ROOT, compile_case, load, replay, run
 
-A2, A3, A4 = list(DEFAULT_AGENTS)[1:]
+A2, A3, A4, A5 = list(DEFAULT_AGENTS)[1:]
 
 
 class ReviewTests(TestCase):
@@ -128,7 +128,7 @@ class ReviewTests(TestCase):
             return branch
         s = self.simulate({k: wrap(k) for k in (A2, A3)})
         self.assertEqual(s["outcome"], "notice_ready")
-        self.assertEqual(len(AuditLogger(self.log).read_all()), 12)
+        self.assertEqual(len(AuditLogger(self.log).read_all()), 14)
 
     def test_hq_and_order_do_not_change_output(self):
         before = run(self.ready, self.log)

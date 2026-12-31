@@ -38,6 +38,8 @@ fs.mkdirSync(folder, { recursive: true });
           path: folder + (width === 1440 ? "desktop" : "mobile") + ".png",
           fullPage: true,
         });
+      assert.equal(await p.locator(".timeline li").count(), 5);
+      assert((await p.innerText(".timeline")).includes("成员 D · 何炎锋"));
       await p.click('nav [data-tab="1"]');
       await check();
       assert.equal(await p.locator(".diff").count(), 5);
@@ -66,6 +68,8 @@ fs.mkdirSync(folder, { recursive: true });
       };
       await download("draft", "draft.txt");
       await p.click('nav [data-tab="2"]');
+      assert((await p.innerText("#content")).includes("Agent 5 · 独立复核"));
+      assert((await p.innerText("#content")).includes("独立复核通过"));
       await download("receipt", "receipt.json");
       await check();
       await p.click('[data-action="reset"]');

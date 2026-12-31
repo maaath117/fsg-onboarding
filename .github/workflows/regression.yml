@@ -23,6 +23,7 @@ jobs:
           python -m unittest discover -s agents/member_b/tests -t .
           node --test eval/notice-draft/test.js
           node eval/notice-draft/page-test.js
+          python run_agent5_drill.py
           python run_governance_drill.py
           python run_demo.py
       - name: Check reproducible outputs

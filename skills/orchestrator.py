@@ -1,14 +1,15 @@
 """编排调度器（底座 Skill · 组长负责）—— 路由器模式 + 版本未匹配短路 + 未决降级
 
-流程（固定四步，不许跳步）：
+流程（五个 Agent，不许跳步）：
     run_start
       ├─ 校验委托契约（六字段）→ 派发 Agent 1 地区清单匹配
-      │     ├─ 非 ok（找不到版本）→ 短路：待区域确认；Agent 2/3/4 一律不派发（skip 记审计）
+      │     ├─ 非 ok（找不到版本）→ 短路：待区域确认；Agent 2/3/4/5 一律不派发（skip 记审计）
       │     └─ ok → version_locked（记清单版本号 + 地区表生效日）
       │               ├─ 派发 Agent 2 材料核对（成员 A）
       │               ├─ 派发 Agent 3 变更影响（成员 B）—— 两路独立，一路失败不跳过另一路
       │               └─ 汇合 Agent 4 一次告知草稿（成员 C）
-      │                     ├─ 四路全 ok        → notice_ready：补件告知草稿（待服务顾问确认后发出）
+      │                   └─ Agent 5 独立复核（成员 D 何炎锋）
+      │                     ├─ 五路全 ok        → notice_ready：补件告知草稿（待服务顾问确认后发出）
       │                     └─ 任一路 未决/出错 → notice_pending：只出「正在核实」，不出不全清单
       └─ run_end（写审计日志：员工代号 / 服务地区 / 清单版本 / 地区表生效日 / 缺项编号 / 是否人工改判）
 
@@ -19,17 +20,17 @@ from __future__ import annotations
 from typing import Any, Callable
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
-from skills.notice_draft import render
-from skills.review import review_materials, verify_notice, verify_route
+from skills.review import review_materials, verify_route
 
 from agents import (
     agent1_region_match,
     agent2_material_check,
     agent3_change_impact,
     agent4_notice_draft,
+    agent5_independent_review,
 )
 from agents.base import STATUS_ERROR, STATUS_OK, envelope
-from agents.contracts import CONTRACTS
+from agents.contracts import AGENT_ORDER, CONTRACTS
 from skills.audit_logger import AuditLogger
 from skills.contract_validator import validate_contract
 
@@ -52,17 +53,14 @@ OUTCOME_MESSAGES: dict[str, str] = {
     OUTCOME_NOTICE_READY: "已生成补件告知草稿（须服务顾问确认后发出）",
 }
 
-DOWNSTREAM_AGENTS: tuple[str, ...] = (
-    "agent2_material_check",
-    "agent3_change_impact",
-    "agent4_notice_draft",
-)
+DOWNSTREAM_AGENTS = AGENT_ORDER[1:]
 
 DEFAULT_AGENTS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
     agent1_region_match.AGENT_NAME: agent1_region_match.run,
     agent2_material_check.AGENT_NAME: agent2_material_check.run,
     agent3_change_impact.AGENT_NAME: agent3_change_impact.run,
     agent4_notice_draft.AGENT_NAME: agent4_notice_draft.run,
+    agent5_independent_review.AGENT_NAME: agent5_independent_review.run,
 }
 
 
@@ -218,26 +216,44 @@ class Orchestrator:
         results["agent2_material_check"] = a2
         results["agent3_change_impact"] = a3
         a4 = self._dispatch("agent4_notice_draft", dict(common, upstream=results), log_ctx)
-        pending = [name for name, res in results.items() if res["status"] != STATUS_OK]
-        if pending or a4["status"] != STATUS_OK:
-            a4 = agent4_notice_draft.hold("upstream_unresolved" if pending else "draft_unresolved", pending)
-        else:
-            try:
-                # 只向独立复核传结构化字段，避免正文和条目出现两套结论。
-                proposed = a4["data"]["notice"]
-                if proposed.get("draft_text") != render(proposed):
-                    raise ValueError("draft_text_mismatch")
-                verify_notice(employee, checklists, checklist, package, transfers,
-                              a2["data"], a3["data"], {k: v for k, v in proposed.items() if k != "draft_text"}, review)
-            except (TypeError, KeyError, ValueError, AttributeError, StopIteration, OverflowError):
-                a4 = agent4_notice_draft.hold("independent_check_failed")
         results["agent4_notice_draft"] = a4
+
+        # 第五路独立派发。上游未决时只传状态，避免把不完整草稿当作核验依据。
+        pending = [name for name, res in results.items() if res["status"] != STATUS_OK]
+        if pending:
+            ctx5 = {"upstream": {k: {"status": r["status"]} for k, r in results.items()}}
+        else:
+            submitted = package.get("submitted") if isinstance(package, dict) else None
+            metadata = [{"file": x.get("file"), "name": x.get("name"),
+                         "readable": x.get("readable"), "note": x.get("note", "")}
+                        for x in submitted] if isinstance(submitted, list) and all(
+                            isinstance(x, dict) for x in submitted) else None
+            ctx5 = dict(employee=employee, checklists=checklists, transfers=transfers,
+                        material_package={"submitted": metadata}, review=review, upstream=results)
+        reviewer = agent5_independent_review.AGENT_NAME
+        a5 = self._dispatch(reviewer, ctx5, log_ctx)
+        if a5["status"] == STATUS_OK:
+            # 须明确批准且绑定同一版、同一组编号。空信封或过期结论不能放行。
+            candidate = a4["data"].get("notice")
+            try:
+                valid = (not pending and a5["data"].get("approved") is True
+                         and a5["data"]["version"] == checklist["version"] == candidate["version"]
+                         and a5["data"]["requested_ids"] == [r["item_id"] for r in candidate["items"]])
+            except (KeyError, TypeError):
+                valid = False
+            if not valid:
+                a5 = agent5_independent_review.hold("invalid_review_result", "decision_mismatch")
+        results[reviewer] = a5
+        if pending or a5["status"] != STATUS_OK:
+            reason = "upstream_unresolved" if pending else "independent_check_failed"
+            a4 = agent4_notice_draft.hold(reason, pending or [reviewer])
+            results["agent4_notice_draft"] = a4
         unresolved_agents = [name for name, res in results.items() if res["status"] != STATUS_OK]
         outcome = OUTCOME_NOTICE_PENDING if unresolved_agents else OUTCOME_NOTICE_READY
         notice = a4["data"]["notice"]
         missing_item_ids = [] if unresolved_agents else a2["data"]["missing_item_ids"]
-        self.audit.log("release_check", agent="verifier", status=a4["status"],
-                       detail={"reason": a4.get("reason"),
+        self.audit.log("release_check", agent=reviewer, status=a5["status"],
+                       detail={"reason": a5.get("reason"), "rule": a5.get("evidence", {}).get("rule"),
                                "requested_ids": [i["item_id"] for i in notice.get("items", [])]}, **log_ctx)
 
         summary = self._summary(

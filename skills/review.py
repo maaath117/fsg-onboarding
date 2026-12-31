@@ -1,4 +1,4 @@
-"""Independent release checks and scoped manual corrections. No draft generator import."""
+"""成员 D 何炎锋 · Agent 5 独立复核工具包。复算时不调用草稿生成器。"""
 from __future__ import annotations
 
 import re
@@ -6,9 +6,13 @@ from datetime import date, timedelta
 from copy import deepcopy
 
 
+class ReviewMismatch(ValueError):
+    """仅携带预定义的内部规则码，避免将材料内容写入审计。"""
+
+
 def require(ok, reason):
     if not ok:
-        raise ValueError(reason)
+        raise ReviewMismatch(reason)
 
 
 def review_materials(result, review, employee, catalog, audit, context):
@@ -67,12 +71,18 @@ def verify_notice(employee, table, lock, package, transfers, materials, impact, 
     """Recompute target set from source evidence, independently of Agent 4's filtering."""
     require(bool(employee["emp_code"]) and bool(lock["items"]), "empty_case")
     require(all(materials[k] == lock[k] for k in ("version", "region", "effective_from")), "context")
+    require(not materials.get("manual_review"), "manual_review_pending")
+    for result in (materials, impact):
+        for key in ("employee_code", "emp_code"):
+            require(result.get(key, employee["emp_code"]) == employee["emp_code"], "employee_conflict")
     require(impact["transfer_found"] is bool(transfers) and len(transfers) <= 1, "transfer_count")
     ids = [i["item_id"] for i in lock["items"]]
     if transfers:
         t, = transfers
         day = date.fromisoformat(t["effective_date"])
-        require(t["confirmed"] is True and day <= date.fromisoformat(lock["reference_date"])
+        require(t["confirmed"] is True and t.get("status", "confirmed") == "confirmed"
+                and t.get("employee_id", employee["emp_code"]) == employee["emp_code"]
+                and day <= date.fromisoformat(lock["reference_date"])
                 and t["to_region"] == lock["region"] != t["from_region"]
                 and impact["after_version"] == lock["version"]
                 and impact["transfer_date"] == t["effective_date"], "transfer_mismatch")
@@ -93,6 +103,14 @@ def verify_notice(employee, table, lock, package, transfers, materials, impact, 
     missing = [r["item_id"] for r in rows if r["state"] == "缺"]
     require(missing == materials["missing_item_ids"] and not materials["pending_item_ids"], "inconsistent")
     submitted = package["submitted"]
+    # 一次建索引，避免清单和证据逐对扫描。仅接收元数据字段。
+    by_name = {}
+    seen_files = set()
+    for x in submitted:
+        file_id = x["file"].strip()
+        require(file_id and file_id not in seen_files and type(x["readable"]) is bool, "invalid_attachment")
+        seen_files.add(file_id)
+        by_name.setdefault(x["name"].strip(), []).append(x)
     allowed_names = {i["name"].strip() for i in lock["items"]}
     # A previously submitted variant must not be relabelled as an absence.
     require(all(x["name"].strip() in allowed_names or
@@ -110,7 +128,7 @@ def verify_notice(employee, table, lock, package, transfers, materials, impact, 
             count = overrides[key]
             require(row["verified"] == count, "wrong_count")
         else:
-            same = [x for x in submitted if x["name"].strip() == item["name"].strip()]
+            same = by_name.get(item["name"].strip(), [])
             readable = [x for x in same if x["readable"] is True]
             require(not same or readable, "illegible")
             count = len(readable)
@@ -123,12 +141,28 @@ def verify_notice(employee, table, lock, package, transfers, materials, impact, 
         if count < quantity and item["required"]:
             expected.append((key, item["name"], quantity - count, item["format"]))
     # Strict output schema. A free-form payload cannot smuggle a conclusion past the gate.
-    require(set(notice) == {"title", "version", "effective_from", "region", "items", "disclaimer"}
+    require(set(notice) == {"draft_text", "title", "version", "effective_from", "region", "items", "disclaimer"}
             and all(notice[k] == lock[k] for k in ("version", "effective_from", "region"))
             and notice["title"] == ("入职材料补件告知单（草稿）" if expected else "材料核对记录（草稿）")
             and notice["disclaimer"] == "仅供服务顾问复核，未发送，不构成入职结论。", "notice_context")
-    require(len(notice["items"]) == len(expected), "notice_count")
-    for row, (key, name, gap, fmt) in zip(notice["items"], expected):
+    # 分开诊断重复、缺漏、误催与排序问题。用来源数据重建正文，避免生成与复核共用渲染器。
+    ids = [key for key, _, _, _ in expected]
+    actual = [row["item_id"] for row in notice["items"]]
+    require(len(set(actual)) == len(actual), "duplicate_request")
+    require(set(ids) <= set(actual), "omitted_request")
+    require(set(actual) <= set(ids), "extra_request")
+    require(actual == ids, "request_order")
+    version = lock["version"]
+    lines = [notice["title"],
+             "您好！我们已按{}服务地区清单 {}（{} 生效）核对材料。".format(
+                 lock["region"], version, lock["effective_from"]),
+             f"请一次补齐以下 {len(ids)} 项材料。" if ids else "本次没有需要补交的材料。"]
+    for index, (row, (key, name, gap, fmt)) in enumerate(zip(notice["items"], expected), 1):
         action = "请补交纸质照片 %d 张" % gap if key == "PHOTO" else f"请补交{fmt}"
+        require(type(row.get("quantity")) is int and row["quantity"] == gap, "quantity_mismatch")
+        require(row.get("basis_version") == version, "basis_mismatch")
         require(row == dict(item_id=key, name=name, quantity=gap, action=action,
-                            basis_version=lock["version"]) and type(row["quantity"]) is int, "notice_row")
+                            basis_version=version), "notice_row")
+        lines.append(f"{index}. {name}（编号 {key}，依据版本 {version}）— {action}")
+    require(notice["draft_text"] == "\n".join([*lines, notice["disclaimer"]]), "draft_text_mismatch")
+    return ids
