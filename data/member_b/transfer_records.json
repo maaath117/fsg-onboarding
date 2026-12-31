@@ -1,0 +1,65 @@
+{
+  "_说明": "合成教学数据。每条对应一个回归场景。",
+  "transfer_records": [
+    {
+      "transfer_id": "TR-0012",
+      "employee_id": "E1007",
+      "from_region": "上海",
+      "to_region": "苏州",
+      "effective_date": "2026-11-15",
+      "transfer_type": "跨区域调动",
+      "status": "已批准",
+      "note": "常规案例：客户总部在上海，员工服务地改为苏州"
+    },
+    {
+      "transfer_id": "TR-0013",
+      "employee_id": "E1008",
+      "from_region": "上海",
+      "to_region": "苏州",
+      "effective_date": null,
+      "transfer_type": "跨区域调动",
+      "status": "审批中",
+      "note": "回归#3：调动记录缺生效日"
+    },
+    {
+      "transfer_id": "TR-0014",
+      "employee_id": "E1009",
+      "from_region": "上海",
+      "to_region": "南京",
+      "effective_date": "2026-11-20",
+      "transfer_type": "跨区域调动",
+      "status": "已批准",
+      "note": "版本未匹配：南京没有清单版本，不得套邻区"
+    },
+    {
+      "transfer_id": "TR-0015",
+      "employee_id": "E1010",
+      "from_region": "上海",
+      "to_region": "上海",
+      "effective_date": "2026-12-01",
+      "transfer_type": "内部调整",
+      "status": "已批准",
+      "note": "调动前后地区相同"
+    },
+    {
+      "transfer_id": "TR-0016",
+      "employee_id": "E1011",
+      "from_region": "上海",
+      "to_region": "苏州",
+      "effective_date": "2026-10-01",
+      "transfer_type": "跨区域调动",
+      "status": "已批准",
+      "note": "边界日：恰逢苏州 Q4 版本生效日当天"
+    },
+    {
+      "transfer_id": "TR-0017",
+      "employee_id": "E1012",
+      "from_region": "上海",
+      "to_region": "苏州",
+      "effective_date": "2026/11/15",
+      "transfer_type": "跨区域调动",
+      "status": "已批准",
+      "note": "日期格式不合法"
+    }
+  ]
+}
