@@ -1,39 +1,71 @@
-"""Agent 2 · 材料核对（成员 A 负责 —— 占位实现，待成员 A 替换本文件）
+"""Agent 2 · 材料核对（成员 A：陆文雨 @Emily-0717 实现）
 
-委托契约：agents/contracts.py → CONTRACTS["agent2_material_check"]
-专属 Skill：成员 A 自己实现的「材料核对工具包」
+委托契约：`agents/contracts.py → CONTRACTS["agent2_material_check"]`
+接口约定：`docs/03-接口与数据约定.md#agent2_material_check`
 
-你要做的（题目原文）：
-    逐项检查员工已交材料，标出 有 / 缺 / 待核。
-    权限：只读材料包元数据；写材料状态；不下载原件。
-    验收：缺项能定位到清单条目。
-    失败行为：材料项无法识别 → 标「需人工看原件」（该项待核，不得判「有」）。
+本文件是**入口 + 统一信封**：把调度器传进来的 ctx 收成内核需要的两个入参，
+调 `agents/member_a/agent.py`，再统一包成 `envelope(agent, status, data, reason, evidence)`。
 
-输入 ctx = {employee, checklist, material_package}
-    checklist: Agent 1 的 data（region / version / effective_from / items）
-    material_package: data/material_packages.json["packages"][emp_code]
+分层（避免目录名带连字符导致 import 不了）：
+    agents/agent2_material_check.py   本文件：入口 + 信封 + 异常收编
+    agents/member_a/agent.py          Agent 2 内核（契约校验 / 权限门禁 / 结论）
+    agents/member_a/models.py         输入契约校验（缺字段报错、原件内容拒收）
+    agents/member_a/guard.py          权限门禁 + 执行留痕
+    skills/material_check.py          材料核对工具包（有/缺/待核 规则表）
+
+ctx = {employee, checklist, material_package}
+    checklist        = Agent 1 的 data（region / version / effective_from / items）
+    material_package = data/material_packages.json["packages"][emp_code]（只有元数据：file/name/readable/note）
 """
 from __future__ import annotations
 
 from typing import Any
 
-from agents.base import STATUS_UNRESOLVED, envelope
+from agents.base import STATUS_ERROR, STATUS_OK, STATUS_UNRESOLVED, envelope
+from agents.member_a.agent import MaterialCheckAgent
+from agents.member_a.models import ContractError
 
 AGENT_NAME = "agent2_material_check"
 
+_AGENT = MaterialCheckAgent(AGENT_NAME)
+
+# 内核状态 → 统一信封状态（只允许 docs/03 规定的三个值）
+_STATUS_MAP = {"ok": STATUS_OK, "unresolved": STATUS_UNRESOLVED}
+
 
 def run(ctx: dict[str, Any]) -> dict[str, Any]:
-    """TODO(成员 A)：替换为真实实现，保持返回统一结果信封。"""
-    _ = ctx  # 占位，不读取输入
+    """跑一次材料核对，永远返回统一结果信封，不向上抛异常。"""
+    ctx = ctx or {}
+    checklist = ctx.get("checklist") or {}
+    material_package = ctx.get("material_package") or {}
+    employee = ctx.get("employee") or {}
 
-    # 占位实现：还没写，所以如实报 unresolved，绝不假装"核对完了"
+    try:
+        raw = _AGENT.run(checklist, material_package, employee)
+    except ContractError as exc:
+        # 契约不合法：不硬猜、不带病往下跑，交调度器收编
+        return envelope(
+            AGENT_NAME,
+            STATUS_ERROR,
+            reason="contract_invalid",
+            evidence={
+                "error": str(exc),
+                "interface": "docs/03-接口与数据约定.md#agent2_material_check",
+            },
+        )
+    except Exception as exc:  # noqa: BLE001 —— 单路异常必须被收编，不拖垮 Agent 3/4
+        return envelope(
+            AGENT_NAME,
+            STATUS_ERROR,
+            reason=f"exception:{type(exc).__name__}",
+            evidence={"error": str(exc)},
+        )
+
+    status = _STATUS_MAP.get(raw.get("status"), STATUS_ERROR)
     return envelope(
         AGENT_NAME,
-        STATUS_UNRESOLVED,
-        reason="not_implemented",
-        evidence={
-            "owner": "成员 A",
-            "todo": "对照 checklist.items 逐项核对 material_package.submitted，输出 items / missing_item_ids / pending_item_ids",
-            "interface": "docs/03-接口与数据约定.md#agent2_material_check",
-        },
+        status,
+        data=raw.get("data") or {},
+        reason=raw.get("reason"),
+        evidence=raw.get("evidence") or {},
     )
