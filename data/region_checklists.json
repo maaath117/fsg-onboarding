@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "dataset_note": "教学合成数据：地区、清单、版本、生效日均为虚构演练素材，不代表任何真实地区或机构的办理要求。",
+  "regions": ["上海", "苏州", "南京"],
+  "selection_rule": "同一地区内，按 effective_from 升序取「生效日 <= 参考日期」的最新版本；参考日期取员工 onboarding_date（入职日期）。服务地区不在表中或参考日期早于该地区首版生效日 → 待区域确认，不套用其他地区版本。",
+  "checklist_versions": [
+    {
+      "version": "SH-2025.2",
+      "region": "上海",
+      "effective_from": "2025-10-01",
+      "release_note": "2025 年第四季度修订版",
+      "items": [
+        { "item_id": "ID_CARD", "name": "身份证复印件", "quantity": 1, "required": true, "format": "正反面复印件 1 份" },
+        { "item_id": "EDU_CERT", "name": "学历证书复印件", "quantity": 1, "required": true, "format": "复印件 1 份" },
+        { "item_id": "PHOTO", "name": "一寸证件照", "quantity": 2, "required": true, "format": "纸质 2 张" },
+        { "item_id": "LABOR_CONTRACT", "name": "劳动合同（上海版）", "quantity": 1, "required": true, "format": "双方签字原件 1 份" },
+        { "item_id": "SOCIAL_SECURITY", "name": "社保缴纳记录", "quantity": 1, "required": true, "format": "近 3 个月缴费明细" },
+        { "item_id": "BANK_CARD", "name": "本人名下银行储蓄卡复印件", "quantity": 1, "required": false, "format": "复印件 1 份（工资代发用，可后补）" }
+      ]
+    },
+    {
+      "version": "SH-2026.1",
+      "region": "上海",
+      "effective_from": "2026-04-01",
+      "release_note": "2026 年第二季度修订版：新增入职体检报告，更新劳动合同模板",
+      "items": [
+        { "item_id": "ID_CARD", "name": "身份证复印件", "quantity": 1, "required": true, "format": "正反面复印件 1 份" },
+        { "item_id": "EDU_CERT", "name": "学历证书复印件", "quantity": 1, "required": true, "format": "复印件 1 份" },
+        { "item_id": "PHOTO", "name": "一寸证件照", "quantity": 2, "required": true, "format": "纸质 2 张" },
+        { "item_id": "LABOR_CONTRACT", "name": "劳动合同（上海版 2026 版）", "quantity": 1, "required": true, "format": "双方签字原件 1 份，须为 2026 版模板" },
+        { "item_id": "SOCIAL_SECURITY", "name": "社保缴纳记录", "quantity": 1, "required": true, "format": "近 3 个月缴费明细" },
+        { "item_id": "HEALTH_CHECK", "name": "入职体检报告", "quantity": 1, "required": true, "format": "3 个月内二级及以上医院出具" },
+        { "item_id": "BANK_CARD", "name": "本人名下银行储蓄卡复印件", "quantity": 1, "required": false, "format": "复印件 1 份（工资代发用，可后补）" }
+      ]
+    },
+    {
+      "version": "SZ-2025.1",
+      "region": "苏州",
+      "effective_from": "2025-07-01",
+      "release_note": "苏州首版清单",
+      "items": [
+        { "item_id": "ID_CARD", "name": "身份证复印件", "quantity": 1, "required": true, "format": "正反面复印件 1 份" },
+        { "item_id": "EDU_CERT", "name": "学历证书复印件", "quantity": 1, "required": true, "format": "复印件 1 份" },
+        { "item_id": "PHOTO", "name": "一寸证件照", "quantity": 3, "required": true, "format": "纸质 3 张" },
+        { "item_id": "LABOR_CONTRACT", "name": "劳动合同（苏州版）", "quantity": 1, "required": true, "format": "双方签字原件 1 份" },
+        { "item_id": "SOCIAL_SECURITY", "name": "社保缴纳记录", "quantity": 1, "required": true, "format": "近 6 个月缴费明细" },
+        { "item_id": "RESIDENCE", "name": "居住证或租房合同", "quantity": 1, "required": true, "format": "居住证复印件或经备案的租房合同 1 份" }
+      ]
+    },
+    {
+      "version": "SZ-2026.1",
+      "region": "苏州",
+      "effective_from": "2026-03-01",
+      "release_note": "2026 年版：证件照增至 4 张，新增苏州本地工资卡要求",
+      "items": [
+        { "item_id": "ID_CARD", "name": "身份证复印件", "quantity": 1, "required": true, "format": "正反面复印件 1 份" },
+        { "item_id": "EDU_CERT", "name": "学历证书复印件", "quantity": 1, "required": true, "format": "复印件 1 份" },
+        { "item_id": "PHOTO", "name": "一寸证件照", "quantity": 4, "required": true, "format": "纸质 4 张" },
+        { "item_id": "LABOR_CONTRACT", "name": "劳动合同（苏州版）", "quantity": 1, "required": true, "format": "双方签字原件 1 份" },
+        { "item_id": "SOCIAL_SECURITY", "name": "社保缴纳记录", "quantity": 1, "required": true, "format": "近 6 个月缴费明细" },
+        { "item_id": "RESIDENCE", "name": "居住证或租房合同", "quantity": 1, "required": true, "format": "居住证复印件或经备案的租房合同 1 份" },
+        { "item_id": "BANK_CARD", "name": "苏州本地开户储蓄卡复印件", "quantity": 1, "required": true, "format": "苏州本地开户的本人储蓄卡复印件 1 份" }
+      ]
+    },
+    {
+      "version": "NJ-2026.1",
+      "region": "南京",
+      "effective_from": "2026-07-01",
+      "release_note": "南京首版清单（尚未生效）",
+      "items": [
+        { "item_id": "ID_CARD", "name": "身份证复印件", "quantity": 1, "required": true, "format": "正反面复印件 1 份" },
+        { "item_id": "EDU_CERT", "name": "学历证书复印件", "quantity": 1, "required": true, "format": "复印件 1 份" },
+        { "item_id": "PHOTO", "name": "一寸证件照", "quantity": 2, "required": true, "format": "纸质 2 张" },
+        { "item_id": "LABOR_CONTRACT", "name": "劳动合同（南京版）", "quantity": 1, "required": true, "format": "双方签字原件 1 份" },
+        { "item_id": "SOCIAL_SECURITY", "name": "社保缴纳记录", "quantity": 1, "required": true, "format": "近 3 个月缴费明细" },
+        { "item_id": "RESIDENCE", "name": "居住证明", "quantity": 1, "required": true, "format": "居住证明 1 份" }
+      ]
+    }
+  ]
+}

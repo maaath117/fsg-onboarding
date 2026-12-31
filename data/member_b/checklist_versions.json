@@ -1,0 +1,73 @@
+{
+  "_说明": "合成教学数据，不代表任何真实企业规则。条目编号 M 开头的为跨地区通用材料，SH-/SZ- 开头的为地区专属材料。",
+  "versions": [
+    {
+      "version_no": "SH-2026Q3",
+      "region": "上海",
+      "effective_from": "2026-07-01",
+      "effective_to": "2026-09-30",
+      "items": [
+        {"item_id": "M01", "item_name": "身份证复印件", "required": true, "seq": 1},
+        {"item_id": "M02", "item_name": "学历学位证书复印件", "required": true, "seq": 2},
+        {"item_id": "M03", "item_name": "劳动合同原件", "required": true, "seq": 3},
+        {"item_id": "SH-M04", "item_name": "上海社保转移接续信息表", "required": true, "seq": 4},
+        {"item_id": "SH-M05", "item_name": "上海居住证积分确认单", "required": false, "seq": 5},
+        {"item_id": "M06", "item_name": "三个月内体检报告", "required": true, "seq": 6}
+      ]
+    },
+    {
+      "version_no": "SH-2026Q4",
+      "region": "上海",
+      "effective_from": "2026-10-01",
+      "effective_to": null,
+      "items": [
+        {"item_id": "M01", "item_name": "身份证复印件", "required": true, "seq": 1},
+        {"item_id": "M02", "item_name": "学历学位证书复印件", "required": true, "seq": 2},
+        {"item_id": "M03", "item_name": "劳动合同原件", "required": true, "seq": 3},
+        {"item_id": "SH-M04", "item_name": "上海社保转移接续信息表", "required": true, "seq": 4},
+        {"item_id": "SH-M05", "item_name": "上海居住证积分确认单", "required": false, "seq": 5},
+        {"item_id": "M06", "item_name": "三个月内体检报告", "required": true, "seq": 6},
+        {"item_id": "M07", "item_name": "背景调查授权书", "required": true, "seq": 7}
+      ]
+    },
+    {
+      "version_no": "SZ-2026Q3",
+      "region": "苏州",
+      "effective_from": "2026-07-01",
+      "effective_to": "2026-09-30",
+      "items": [
+        {"item_id": "M01", "item_name": "身份证复印件", "required": true, "seq": 1},
+        {"item_id": "M02", "item_name": "学历学位证书复印件", "required": true, "seq": 2},
+        {"item_id": "M03", "item_name": "劳动合同原件", "required": true, "seq": 3},
+        {"item_id": "SZ-M11", "item_name": "苏州公积金转移申请表", "required": true, "seq": 4},
+        {"item_id": "M06", "item_name": "三个月内体检报告", "required": true, "seq": 5}
+      ]
+    },
+    {
+      "version_no": "SZ-2026Q4",
+      "region": "苏州",
+      "effective_from": "2026-10-01",
+      "effective_to": null,
+      "items": [
+        {"item_id": "M01", "item_name": "身份证复印件", "required": true, "seq": 1},
+        {"item_id": "M02", "item_name": "学历学位证书复印件", "required": true, "seq": 2},
+        {"item_id": "M03", "item_name": "劳动合同原件", "required": true, "seq": 3},
+        {"item_id": "M06", "item_name": "三个月内体检报告", "required": true, "seq": 4},
+        {"item_id": "M07", "item_name": "背景调查授权书", "required": false, "seq": 5},
+        {"item_id": "SZ-M11", "item_name": "苏州公积金转移申请表", "required": true, "seq": 6},
+        {"item_id": "SZ-M12", "item_name": "苏州市流动人口居住登记表", "required": true, "seq": 7},
+        {"item_id": "M13", "item_name": "原单位离职证明", "required": true, "seq": 8}
+      ]
+    },
+    {
+      "version_no": "HZ-2026Q4",
+      "region": "杭州",
+      "effective_from": "2026-10-01",
+      "effective_to": null,
+      "items": [
+        {"item_id": "M01", "item_name": "身份证复印件", "required": true, "seq": 1},
+        {"item_id": "HZ-M21", "item_name": "杭州社保参保登记表", "required": true, "seq": 2}
+      ]
+    }
+  ]
+}

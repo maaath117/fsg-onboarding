@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "dataset_note": "教学合成员工档案，不含真实个人信息；姓名一律用员工代号代替。",
+  "fields": {
+    "emp_code": "员工代号（对外与日志中只用代号）",
+    "client_hq_region": "客户总部所在地（仅作背景说明，路由不得使用）",
+    "service_region": "员工实际服务地区（决定用哪一版清单）",
+    "onboarding_date": "入职日期（ISO 格式，选清单版本的参考日期）",
+    "note": "场景说明"
+  },
+  "employees": [
+    {
+      "emp_code": "E1001",
+      "client_hq_region": "上海",
+      "service_region": "苏州",
+      "onboarding_date": "2026-04-10",
+      "note": "上海总部签约、实际服务地苏州（跨区域）→ 应取苏州版，不是上海版"
+    },
+    {
+      "emp_code": "E1002",
+      "client_hq_region": "上海",
+      "service_region": "上海",
+      "onboarding_date": "2026-01-15",
+      "note": "本地入职，落在 SH-2025.2 生效期内（SH-2026.1 尚未生效）"
+    },
+    {
+      "emp_code": "E1003",
+      "client_hq_region": "苏州",
+      "service_region": "杭州",
+      "onboarding_date": "2026-05-06",
+      "note": "服务地区杭州暂无清单版本 → 待区域确认，禁止套用苏州/上海版"
+    },
+    {
+      "emp_code": "E1004",
+      "client_hq_region": "上海",
+      "service_region": "苏州",
+      "onboarding_date": "2025-05-20",
+      "note": "早于苏州首版生效日 2025-07-01 → 待区域确认"
+    },
+    {
+      "emp_code": "E1005",
+      "client_hq_region": "上海",
+      "service_region": "上海",
+      "onboarding_date": "2026-04-01",
+      "note": "恰逢 SH-2026.1 生效日当天 → 取新版 SH-2026.1"
+    },
+    {
+      "emp_code": "E1006",
+      "client_hq_region": "南京",
+      "service_region": "南京",
+      "onboarding_date": "2026-06-30",
+      "note": "早于南京首版生效日 2026-07-01 一天 → 待区域确认"
+    }
+  ]
+}
