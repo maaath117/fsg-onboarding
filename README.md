@@ -48,23 +48,24 @@ flowchart LR
 
 | 角色 | 负责 Agent | 专属 Skill | 底座 Skill |
 |---|---|---|---|
-| **组长**（马天航） | Agent 1 地区清单匹配 | 地区清单匹配工具包 | 编排调度器 · 委托契约校验器 · 审计日志器 |
+| **组长**（马天航） | Agent 1 地区清单匹配 | 地区清单匹配工具包 | 编排调度器 · 委托契约校验器 · 审计日志器 · 权限闸门（越权拦截） · 审计倒查 |
 | 成员 A | Agent 2 材料核对 | 材料核对工具包 | — |
 | 成员 B | Agent 3 变更影响 | 变更影响工具包 | — |
 | 成员 C | Agent 4 一次告知草稿 | 一次告知草稿工具包 | — |
 
-每人 1 个 Agent + 1 个 Skill（组长另加 3 个底座 Skill），接口与验收标准见 [docs/01-开题与分工.md](docs/01-开题与分工.md)。
+每人 1 个 Agent + 1 个 Skill（组长另加底座 Skill：编排 / 契约 / 审计 / 权限闸门 / 倒查），接口与验收标准见 [docs/01-开题与分工.md](docs/01-开题与分工.md)。
 
 ## 目录结构
 
 ```
 fsg-onboarding/
 ├─ run_demo.py     组长部分联调入口（跑 6 个合成员工）
+├─ run_governance_drill.py  治理演练（越权拦截 / 版本未决短路 / 未决降级 / 人工改判 + 审计倒查）
 ├─ docs/           01 开题与分工 · 02 案例原文 · 03 接口与数据约定
 ├─ agents/         4 个 Agent（agent1 已实现；agent2/3/4 占位待成员替换）+ contracts.py 四路契约
-├─ skills/         7 个自研 skill（组长 4 个已实现；成员 3 个待实现）
+├─ skills/         7 个自研 skill + 组长底座（orchestrator / contract_validator / audit_logger / intent_guard / audit_trace / region_checklist_match）
 ├─ data/           合成数据 + README 数据字典（清单版本表 / 员工 / 材料包 / 调动记录）
-├─ eval/           回归用例（test_lead.py 组长部分 17 条）
+├─ eval/           回归用例（test_lead.py 组长部分 34 条）
 └─ logs/           运行期审计日志 audit.jsonl（已 .gitignore）
 ```
 
@@ -89,11 +90,12 @@ fsg-onboarding/
 - [x] 选题确定与开题分工
 - [x] 数据 schema + 四路委托契约（六字段）+ 接口约定（`docs/03-接口与数据约定.md`）
 - [x] 组长部分：底座三件套（编排调度器 / 委托契约校验器 / 审计日志器）+ Agent 1 地区清单匹配
+- [x] 组长治理层：权限闸门 `skills/intent_guard.py`（越权拒绝 + 审计）+ 人工改判记录 `AuditLogger.record_override` + 审计倒查 `skills/audit_trace.py`
 - [x] 成员 B：Agent 3 变更影响（`agents/member_b/` + `skills/change_impact/`，已合并；组长在 `agents/agent3_change_impact.py` 加适配层接入）
 - [ ] 成员 A：Agent 2 材料核对（替换 `agents/agent2_material_check.py`）
 - [ ] 成员 C：Agent 4 一次告知草稿（替换 `agents/agent4_notice_draft.py`）
 - [ ] 全链路 `notice_ready` + 回归用例补全
-- [ ] 治理演练（越权 / 版本错 / 未决项）+ 审计倒查演示
+- [x] 治理演练（越权 / 版本错 / 未决项）+ 审计倒查演示（`run_governance_drill.py`）
 - [ ] 文档与答辩
 
 ## 快速开始
@@ -102,7 +104,9 @@ fsg-onboarding/
 
 ```bash
 python run_demo.py                                              # 跑 6 个合成员工：路由 / 短路 / 降级 / 审计日志
-python -m unittest discover -s eval -p "test_*.py" -v           # 主链路回归用例（23 条）
+python run_governance_drill.py                                  # 治理演练：越权拦截 / 版本未决 / 未决降级 / 人工改判 + 倒查
+python -m skills.audit_trace logs/audit.jsonl --employee E1001  # 按员工倒查审计日志（可选 --out 写 Markdown）
+python -m unittest discover -s eval -p "test_*.py" -v           # 主链路回归用例（34 条）
 python -m unittest discover -s agents/member_b/tests -t . -v    # 成员 B 变更影响工具包自带用例（25 条）
 ```
 

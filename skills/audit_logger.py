@@ -61,6 +61,40 @@ class AuditLogger:
             fp.write(json.dumps(record, ensure_ascii=False) + "\n")
         return record
 
+    def record_override(
+        self,
+        *,
+        employee_code: str | None,
+        operator: str,
+        field: str,
+        before: Any,
+        after: Any,
+        reason: str = "",
+        service_region: str | None = None,
+        checklist_version: str | None = None,
+    ) -> dict[str, Any]:
+        """记录一次人工改判（服务顾问把系统结论改掉）。
+
+        改判是治理上最敏感的动作：谁改的、改了哪个字段、改前改后是什么、为什么改，
+        全部落审计；human_override=True 便于倒查时一眼筛出。
+        """
+        return self.log(
+            "human_override",
+            agent="human",
+            status="overridden",
+            employee_code=employee_code,
+            service_region=service_region,
+            checklist_version=checklist_version,
+            human_override=True,
+            detail={
+                "operator": operator,
+                "field": field,
+                "before": before,
+                "after": after,
+                "reason": reason,
+            },
+        )
+
     def read_all(self) -> list[dict[str, Any]]:
         """读回本文件全部记录（供演示/测试倒查用）。"""
         if not self.path.exists():

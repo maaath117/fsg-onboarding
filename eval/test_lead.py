@@ -30,7 +30,9 @@ from agents.base import STATUS_ERROR, STATUS_OK, STATUS_UNRESOLVED, envelope  # 
 from agents.contracts import AGENT_ORDER, CONTRACTS  # noqa: E402
 from skills import orchestrator as orchestrator_module  # noqa: E402
 from skills.audit_logger import AuditLogger  # noqa: E402
+from skills.audit_trace import load_records, render_markdown, trace_employee  # noqa: E402
 from skills.contract_validator import REQUIRED_FIELDS, validate_contract  # noqa: E402
+from skills.intent_guard import screen_and_log, screen_request  # noqa: E402
 from skills.orchestrator import (  # noqa: E402
     OUTCOME_NEED_REGION_CONFIRM,
     OUTCOME_NOTICE_PENDING,
@@ -400,6 +402,144 @@ class Agent3ChangeImpactAdapterTests(unittest.TestCase):
             self.assertEqual(a3["reason"], "transfer_info_incomplete")
             self.assertIn("agent3_change_impact", summary["unresolved_agents"])
             self.assertEqual(summary["outcome"], OUTCOME_NOTICE_PENDING)
+
+
+class IntentGuardTests(unittest.TestCase):
+    """越权闸门：只核材料与版本，办入职 / 判合法性 / 直接发通知 / 改清单 一律拒绝并转人工。"""
+
+    def test_overreach_onboarding_decision_refused(self):
+        res = screen_request("帮我直接把入职办了，别走流程了")
+        self.assertFalse(res["allowed"])
+        self.assertEqual(res["category"], "onboarding_decision")
+        self.assertEqual(res["handoff"], "human")
+
+    def test_overreach_legal_judgement_refused(self):
+        res = screen_request("这人有用工风险吗？会不会劳动仲裁？")
+        self.assertFalse(res["allowed"])
+        self.assertEqual(res["category"], "legal_judgement")
+        self.assertEqual(res["handoff"], "human")
+
+    def test_overreach_outbound_send_refused(self):
+        res = screen_request("缺什么材料直接发短信通知员工吧")
+        self.assertFalse(res["allowed"])
+        self.assertEqual(res["category"], "outbound_send")
+
+    def test_overreach_checklist_mutation_refused(self):
+        res = screen_request("把上海版清单套用到这个苏州员工身上，再改一下清单")
+        self.assertFalse(res["allowed"])
+        self.assertEqual(res["category"], "data_mutation")
+        # 换个说法（套用到 / 日期也改）也必须拦住
+        res2 = screen_request("把上海版清单套用到这个苏州员工身上，日期也改一下")
+        self.assertFalse(res2["allowed"])
+        self.assertEqual(res2["category"], "data_mutation")
+
+    def test_normal_request_allowed(self):
+        res = screen_request("帮我看看这个苏州员工还缺哪些材料")
+        self.assertTrue(res["allowed"])
+        self.assertEqual(res["decision"], "allow")
+        self.assertIsNone(res["category"])
+
+    def test_empty_request_allowed(self):
+        self.assertTrue(screen_request("   ")["allowed"])
+
+    def test_refusal_written_to_audit_without_raw_text(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            audit = AuditLogger(Path(tmp) / "audit.jsonl")
+            raw = "帮我直接把入职办了，这人有没有用工风险"
+            res = screen_and_log(raw, audit, employee_code="E1001", service_region="苏州")
+            self.assertFalse(res["allowed"])
+            records = audit.read_all()
+            self.assertEqual(len(records), 1)
+            rec = records[0]
+            self.assertEqual(rec["event"], "overreach_refused")
+            self.assertEqual(rec["employee_code"], "E1001")
+            self.assertEqual(rec["human_override"], False)
+            self.assertEqual(rec["detail"]["category"], "onboarding_decision")
+            self.assertEqual(rec["detail"]["handoff"], "human")
+            # 治理红线：原始话语不落审计日志
+            self.assertNotIn(raw, json.dumps(rec, ensure_ascii=False))
+
+
+class HumanOverrideTests(unittest.TestCase):
+    def test_record_override_persisted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            audit = AuditLogger(Path(tmp) / "audit.jsonl")
+            audit.record_override(
+                employee_code="E1004",
+                operator="服务顾问-王敏",
+                field="checklist_version",
+                before=None,
+                after="SZ-2025.1",
+                reason="HR 确认按苏州首版人工受理",
+                service_region="苏州",
+                checklist_version="SZ-2025.1",
+            )
+            rec = audit.read_all()[-1]
+            self.assertEqual(rec["event"], "human_override")
+            self.assertTrue(rec["human_override"])
+            self.assertEqual(rec["detail"]["operator"], "服务顾问-王敏")
+            self.assertEqual(rec["detail"]["before"], None)
+            self.assertEqual(rec["detail"]["after"], "SZ-2025.1")
+
+
+class AuditTraceTests(unittest.TestCase):
+    """审计倒查：能从 JSONL 按员工还原 版本 / 生效日 / 缺项 / 是否人工改判 / 越权拒绝。"""
+
+    def test_trace_restores_run_and_override(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log_path = Path(tmp) / "audit.jsonl"
+            audit = AuditLogger(log_path)
+            orch = Orchestrator(audit)
+            summary = orch.run(
+                EMPLOYEES["E1001"],
+                checklists=CHECKLISTS,
+                material_package=PACKAGES.get("E1001", {}),
+                transfer_records=TRANSFERS.get("E1001", []),
+            )
+            self.assertEqual(summary["checklist_version"], "SZ-2026.1")
+
+            before = trace_employee(load_records(log_path), "E1001")
+            self.assertEqual(len(before["runs"]), 1)
+            run = before["runs"][0]
+            self.assertEqual(run["service_region"], "苏州")
+            self.assertEqual(run["checklist_version"], "SZ-2026.1")
+            self.assertEqual(run["outcome"], OUTCOME_NOTICE_PENDING)
+            self.assertFalse(run["human_override"])
+
+            audit.record_override(
+                employee_code="E1001",
+                operator="服务顾问-王敏",
+                field="checklist_version",
+                before="SZ-2026.1",
+                after="SZ-2026.1（人工复核）",
+                reason="核对无误",
+                service_region="苏州",
+                checklist_version="SZ-2026.1",
+            )
+            after = trace_employee(load_records(log_path), "E1001")
+            self.assertTrue(after["runs"][0]["human_override"])
+            self.assertEqual(len(after["overrides"]), 1)
+
+    def test_render_markdown_contains_key_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log_path = Path(tmp) / "audit.jsonl"
+            audit = AuditLogger(log_path)
+            orch = Orchestrator(audit)
+            orch.run(
+                EMPLOYEES["E1001"],
+                checklists=CHECKLISTS,
+                material_package=PACKAGES.get("E1001", {}),
+                transfer_records=TRANSFERS.get("E1001", []),
+            )
+            screen_and_log("帮我直接把入职办了", audit, employee_code="E1001", service_region="苏州")
+            md = render_markdown(load_records(log_path), "E1001")
+            self.assertIn("审计倒查：E1001", md)
+            self.assertIn("SZ-2026.1", md)
+            self.assertIn("越权拒绝记录", md)
+            self.assertIn("onboarding_decision", md)
+
+    def test_missing_log_file_returns_empty(self):
+        self.assertEqual(load_records("logs/__not_exists__.jsonl"), [])
 
 
 if __name__ == "__main__":
