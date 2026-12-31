@@ -14,7 +14,7 @@ agents/member_a/agent.py          内核：契约校验 → 权限门禁 → 调
 agents/member_a/models.py         输入契约：缺字段报错、夹带原件内容直接拒收
 agents/member_a/guard.py          权限门禁：只读元数据白名单；读原件/发通知 → PermissionDenied + 留痕
 agents/member_a/tests/            本内核与 skill 的自带用例（24 条）
-skills/material_check.py         材料核对工具包：R1~R6 规则表，纯函数
+skills/material_check.py         材料核对工具包：R1~R7 规则表，纯函数
 eval/test_agent2_material_check.py 主链路回归用例（22 条）
 ```
 
@@ -48,7 +48,7 @@ eval/test_agent2_material_check.py 主链路回归用例（22 条）
 
 ```bash
 # 仓库根目录
-python -m unittest discover -s eval -p "test_*.py" -v            # 主链路 45 条（含组长 23 条）
+python -m unittest discover -s eval -p "test_*.py" -v            # 主链路与集成回归
 python -m unittest discover -s agents/member_a/tests -t . -v     # 我这部分 24 条
 python run_demo.py                                               # 6 个员工的整链路演示
 ```

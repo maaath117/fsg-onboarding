@@ -1,115 +1,83 @@
-# fsg-onboarding · 跨区域入职材料一次告知
+# 一次告知 · 跨区域入职材料复核工作台
 
-> 综合智能体系统课程项目 · 案例 **#21**（上海外服 · 人事管理）· 路由器编排 · Agent 与 Skill 全自研 · Python 3.10+（标准库）
+**教学案例 #21 · 上海外服 · 人事管理**　｜　四个规则型 Agent，七个课程核心 Skill，独立复核与离线回放
 
-员工从上海调到苏州，系统不能拿上海的清单催他补材料：按「**员工服务地区 + 生效日**」锁定清单版本，并行核对后**一次列齐**缺项，每条注明依据版本号；拿不准落人工。只核材料与版本，**不办入职、不判用工合法性**。
+员工从上海调往苏州，原来交过的两张照片还够吗？工资卡从选交变成必交了吗？顾问先按服务地和入职日期锁定清单，在内部核实模糊材料，再给出一张有版本依据的补件草稿。
 
-## 选题信息
+**直接体验**　下载后双击 [一次告知工作台.html](一次告知工作台.html)。单文件可离线打开，无需账号、密钥、服务器或安装依赖。GitHub 文件预览不执行页面脚本。所有地区规则、日期、材料、员工与复核均为教学合成，切勿录入真实资料。
 
-| 项 | 内容 |
-|---|---|
-| 案例编号 | #21（id: `fsg-onboarding`） |
-| 案例集 | 上海外服 · 人事管理 |
-| 编排模式 | 路由器（先判地区/版本，未匹配即短路落人工） |
-| 难度 · 周期 | ★★ · 4-5 天 |
-| 交付物 | 地区清单版本表与生效日规则 · 一次告知单模板 · 跨区域调动回归用例 · 4 个 Agent + 7 个自研 Skill 清单 |
+![E1001 的工作台初核界面](docs/workbench.png)
 
-> 案例企业、数据、阈值均为教学合成素材，不代表任何真实企业或行业规则。
+## 现场走一遍 E1001
 
-## 系统架构
+1. 打开“版本对照”。调动前的依据为 SH-2025.2，苏州入职当日适用 SZ-2026.1。证件照由 2 张改为 4 张，社保记录从近 3 个月变成近 6 个月。切换对照表只做分析。
+2. 在“材料核对”点一寸证件照，模拟确认有效数量为 1。合同还没核清，右栏只显示“正在核实”，没有下载草稿按钮。
+3. 点苏州版合同，模拟确认有效数量为 1。右栏列齐三项，照片补 3 张、居住材料、本地银行卡。点“下载草稿”可核对[样件](docs/examples/E1001.txt)。
+4. 模拟登记补交居住材料，观察该项退出草稿。再把照片、银行卡核齐，草稿变为无需补件。重置本案能回到初核，当前页保留操作历史。
+5. 在“审计记录”导出 JSON 回执，按下方命令重算。回执示例对应第 3 步。刷新网页后操作会清除。
+
+| 案例 | 需要验证的行为 |
+| --- | --- |
+| E1001 | 总部上海、服务地苏州。内部显示待核与缺件，员工草稿暂缓 |
+| E1002 | 上海旧版。社保记录要补，选交银行卡不会被催 |
+| E1003 / E1004 / E1006 | 无地区版本或早于首版。下游全部跳过 |
+| E1005 | 上海新版生效首日。旧合同转人工，核清后再一次列齐 |
+| E1007 / E1008 / E1009 | 扩展演练。跨区出稿、必交齐备、调动未确认 |
+
+## 如何运行和复现
+
+在本目录执行，推荐 Python 3.10+，主项目只用标准库。Windows 可用 `py -3` 替换 `python3`。
+
+```sh
+python3 run_demo.py
+python3 run_governance_drill.py
+python3 workbench.py --replay docs/examples/E1001.json
+python3 -m skills.audit_trace logs/replay.jsonl --employee E1001
+python3 verify_matrix.py
+python3 workbench.py
+```
+
+- `run_demo.py` 实时执行原始六人，结果在 `logs/`。工作台构建器另创建三个演练副本，不改原始数据。
+- `workbench.py` 遍历每案允许的人工操作组合，实际运行四路流程，再生成 HTML。浏览器只回放预计算结果。修改合成数据后需重新生成。
+- 自定义演练可复制 `data/` 中四个主 JSON 文件至新目录，然后执行 `python3 workbench.py --data 新目录 --out 新演练.html`。回放对应回执时也要传相同的 `--data 新目录`。自定义模式不追加三个示例。
+- `verify_matrix.py` 在五版清单上穷举 448 个足量可读或缺失的组合，再独立检查 92 个复核状态。用集合覆盖动态规划从当前状态选出 [7 个演示状态](docs/05-回归矩阵.md)，覆盖所定义的演示标签。
+
+## 编排与治理
 
 ```mermaid
 flowchart LR
-  IN[员工档案 / 材料包 / 调动记录] --> A1
-
-  A1[Agent 1 地区清单匹配<br/>组长] -->|找不到匹配版本| H[待区域确认 · 人工]
-  VER[(地区清单版本表)] --> A1
-  A1 -->|锁定版本 vX| A2[Agent 2 材料核对<br/>成员 A]
-  A1 -->|锁定版本 vX| A3[Agent 3 变更影响<br/>成员 B]
-  A2 --> A4[Agent 4 一次告知草稿<br/>成员 C]
-  A3 --> A4
-  A4 -->|任一路未决| W[只出「正在核实」]
-  A4 -->|全部就绪| OUT[补件告知草稿 → 服务顾问确认后发出]
-
-  BASE[编排底座：编排调度 / 契约校验 / 审计日志] -.-> A1 & A2 & A3 & A4
+    A[Agent 1 地区与生效日] -->|唯一命中| L[锁定清单]
+    A -->|未命中或冲突| H[待区域确认]
+    L --> B[Agent 2 材料核对]
+    L --> C[Agent 3 调动影响]
+    B --> R[受限人工核数]
+    R --> D[Agent 4 一次告知]
+    C --> D
+    D --> V[独立复核]
+    V -->|完整一致| N[顾问草稿]
+    V -->|未决或不一致| P[正在核实]
 ```
 
-## 团队成员
+| 角色 | 入口与实现 |
+| --- | --- |
+| 组长 马天航 | Agent 1 与地区匹配，编排、契约校验、审计日志三项底座，另含权限闸门与审计倒查 |
+| 成员 A 陆文雨 | Agent 2、材料元数据校验与三态核对，基于 [PR #3](https://github.com/maaath117/fsg-onboarding/pull/3) |
+| 成员 B 陈嘉烨 | Agent 3、变更影响工具，保留主线数量和格式比较，新增调动记录一致性检查 |
+| 成员 C 潘睿祺 | [PR #2](https://github.com/maaath117/fsg-onboarding/pull/2) 提供 Python 草稿核对与独立 JS 演示。集成版补充必交筛选和核实差额 |
+| 建议第五人 何炎锋 | 独立复核、回执重算、工作台与全链路质量评估。分工建议待团队确认 |
 
-| 姓名 | GitHub | 角色 |
-|---|---|---|
-| 马天航 | [@maaath117](https://github.com/maaath117) | 组长 · 底座 + Agent 1 地区清单匹配 |
-| 陈嘉烨 | [@Fr4nk-ciuu](https://github.com/Fr4nk-ciuu) | 成员 B · Agent 3 变更影响（已合并接入，含 quantity/format 扩展） |
-| 陆文雨 | [@Emily-0717](https://github.com/Emily-0717) | 成员 A · Agent 2 材料核对（已合并接入） |
-| 潘睿祺 | [@panruiqi81](https://github.com/panruiqi81) | 成员 C · Agent 4 一次告知草稿（PR #2 待接入） |
-| 何炎锋 | [@yengh350-dev](https://github.com/yengh350-dev) | 待认领 |
+[案例原文](docs/02-案例原文.md) · [数据字典](data/README.md) · [接口](docs/03-接口与数据约定.md) · [设计决策与答辩](docs/06-设计决策与答辩.md) · [回归矩阵](docs/05-回归矩阵.md)
 
-## 四人分工与 7 个自研 Skill
+## 测试
 
-| 角色 | 负责 Agent | 专属 Skill | 底座 Skill |
-|---|---|---|---|
-| **组长**（马天航） | Agent 1 地区清单匹配 | 地区清单匹配工具包 | 编排调度器 · 委托契约校验器 · 审计日志器 · 权限闸门（越权拦截） · 审计倒查 |
-| 成员 A | Agent 2 材料核对 | 材料核对工具包 | — |
-| 成员 B | Agent 3 变更影响 | 变更影响工具包 | — |
-| 成员 C | Agent 4 一次告知草稿 | 一次告知草稿工具包 | — |
-
-每人 1 个 Agent + 1 个 Skill（组长另加底座 Skill：编排 / 契约 / 审计 / 权限闸门 / 倒查），接口与验收标准见 [docs/01-开题与分工.md](docs/01-开题与分工.md)。
-
-## 目录结构
-
-```
-fsg-onboarding/
-├─ run_demo.py     组长部分联调入口（跑 6 个合成员工）
-├─ run_governance_drill.py  治理演练（越权拦截 / 版本未决短路 / 未决降级 / 人工改判 + 审计倒查）
-├─ docs/           01 开题与分工 · 02 案例原文 · 03 接口与数据约定
-├─ agents/         4 个 Agent（agent1/2/3 已实现；agent4 占位待成员 C 转 Python 接入）+ contracts.py 四路契约
-├─ skills/         7 个自研 skill + 组长底座（orchestrator / contract_validator / audit_logger / intent_guard / audit_trace / region_checklist_match）
-├─ data/           合成数据 + README 数据字典（清单版本表 / 员工 / 材料包 / 调动记录）
-├─ eval/           回归用例（test_lead.py 组长部分 34 条）
-└─ logs/           运行期审计日志 audit.jsonl（已 .gitignore）
+```sh
+python3 -m unittest discover -s eval
+python3 -m unittest discover -s agents/member_a/tests -t .
+python3 -m unittest discover -s agents/member_b/tests -t .
+node --test eval/notice-draft/test.js
+node eval/notice-draft/page-test.js
 ```
 
-## 设计红线（答辩必守）
+前三组共 143 项。后两条为组员原版的可选 Node 测试，含 34 项单测及 8 个页面场景。另有可选 `node eval/browser.cjs`，需要开发机已有 Playwright 和 Chrome，从本目录运行，在 `logs/browser/` 写入截图和下载样件。持续集成配置在 `.github/workflows/regression.yml`。
 
-- 按**服务地区 + 生效日**锁版本，不按客户总部所在地
-- 版本未匹配 → 标「待区域确认」，**不套用邻区/总部清单**
-- **任一路未决 → 只出「正在核实」**，不出不全的缺项清单
-- 只出草稿：不发正式通知、不自动入职、不判断用工合法性
-- 审计日志按 Agent 记录：员工代号 / 服务地区 / 清单版本 / 地区表生效日 / 缺项编号 / 是否人工改判
-
-## 协作约定
-
-- **分支**：`main` 保持可演示；每人用 `feat/<角色>-<skill>` 分支开发，PR 合入
-- **提交信息**：`<type>(<scope>): 说明`，如 `feat(skill/region-match): 按地区+生效日选版本`
-- **接口先行**：动手前对齐委托契约六字段（目标 / 上下文 / 权限 / 预期输出 / 完成标准 / 失败行为）
-- **数据自造**：统一使用 `data/` 下的合成数据，谁都不许等「官方材料」
-- **目录边界**：每人只改自己负责的目录；跨目录改动先开 Issue
-
-## 进度
-
-- [x] 选题确定与开题分工
-- [x] 数据 schema + 四路委托契约（六字段）+ 接口约定（`docs/03-接口与数据约定.md`）
-- [x] 组长部分：底座三件套（编排调度器 / 委托契约校验器 / 审计日志器）+ Agent 1 地区清单匹配
-- [x] 组长治理层：权限闸门 `skills/intent_guard.py`（越权拒绝 + 审计）+ 人工改判记录 `AuditLogger.record_override` + 审计倒查 `skills/audit_trace.py`
-- [x] 成员 B：Agent 3 变更影响（`agents/member_b/` + `skills/change_impact/`，已合并；组长在 `agents/agent3_change_impact.py` 加适配层接入）
-- [x] 成员 A：Agent 2 材料核对（`agents/agent2_material_check.py` → `agents/member_a/` + `skills/material_check.py`，PR #3 已接入）
-- [x] 成员 B：Agent 3 比对字段扩展 quantity / format（`feat/member-b-compare-fields` 已接入，自测 33 条）
-- [ ] 成员 C：Agent 4 一次告知草稿（替换 `agents/agent4_notice_draft.py`）
-- [ ] 全链路 `notice_ready` + 回归用例补全
-- [x] 治理演练（越权 / 版本错 / 未决项）+ 审计倒查演示（`run_governance_drill.py`）
-- [ ] 文档与答辩
-
-## 快速开始
-
-技术选型：**Python 3.10+，仅标准库**（零第三方依赖，clone 即跑）。在仓库根目录执行：
-
-```bash
-python run_demo.py                                              # 跑 6 个合成员工：路由 / 短路 / 降级 / 审计日志
-python run_governance_drill.py                                  # 治理演练：越权拦截 / 版本未决 / 未决降级 / 人工改判 + 倒查
-python -m skills.audit_trace logs/audit.jsonl --employee E1001  # 按员工倒查审计日志（可选 --out 写 Markdown）
-python -m unittest discover -s eval -p "test_*.py" -v           # 主链路回归用例（56 条 = 组长 34 + Agent2 22）
-python -m unittest discover -s agents/member_a/tests -t . -v    # 成员 A 材料核对自测（24 条）
-python -m unittest discover -s agents/member_b/tests -t . -v    # 成员 B 变更影响自测（33 条）
-```
-
-当前状态：Agent 1 / 2 / 3 已真实实现；Agent 4 还是占位（成员 C 的 PR #2 目前是 Node.js 版，待转 Python 接入）。所以能锁上版本的员工目前走到「正在核实」，锁不上的员工直接短路为「待区域确认」——这是设计好的安全行为，不是 bug。
+**使用边界**　仅核对结构化元数据，无法从文件名判断材料真伪、实际覆盖月份或签字内容。只生成内部草稿，不办理入职、不作合法性判断、不发送正式通知。离线文件内含全部演练状态，仅供顾问演示。真实业务还需要身份认证、访问隔离、原件复核流程及可信审计存储。

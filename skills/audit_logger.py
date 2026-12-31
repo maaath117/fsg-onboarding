@@ -14,6 +14,9 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from threading import Lock
+
+_WRITE_LOCK = Lock()
 
 
 class AuditLogger:
@@ -57,7 +60,7 @@ class AuditLogger:
             "human_override": human_override,
             "detail": detail or {},
         }
-        with self.path.open("a", encoding="utf-8") as fp:
+        with _WRITE_LOCK, self.path.open("a", encoding="utf-8") as fp:
             fp.write(json.dumps(record, ensure_ascii=False) + "\n")
         return record
 

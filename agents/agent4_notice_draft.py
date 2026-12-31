@@ -19,6 +19,12 @@ from skills.notice_draft import (
 AGENT_NAME = "agent4_notice_draft"
 
 
+def hold(reason, pending=()):
+    return envelope(AGENT_NAME, "unresolved", reason=reason,
+                    data={"notice": {"title": "正在核实", "message": "正在核实"},
+                          "pending_agents": list(pending)})
+
+
 def run(ctx: dict[str, Any]) -> dict[str, Any]:
     """读取前三路结果并生成一次告知草稿；任一路未决或数据不一致时只出「正在核实」。"""
     try:

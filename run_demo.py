@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""组长部分联调入口：跑 6 个合成员工，看路由 / 短路 / 降级 / 审计日志。
+"""完整联调入口：跑 6 个合成员工，看路由 / 短路 / 降级 / 审计日志。
 
 用法（在仓库根目录执行）：
     python run_demo.py
@@ -25,7 +25,7 @@ def load_json(name: str):
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="组长部分演示：Agent 1 地区清单匹配 + 底座三件套")
+    parser = argparse.ArgumentParser(description="跨区域材料核对与一次告知")
     parser.add_argument("--log", default=str(ROOT / "logs" / "audit.jsonl"), help="审计日志输出路径（JSONL）")
     args = parser.parse_args()
 
@@ -34,15 +34,12 @@ def main() -> None:
     packages = load_json("material_packages.json")["packages"]
     transfers = load_json("transfer_records.json")["transfers"]
 
-    audit = AuditLogger(args.log)
-    orchestrator = Orchestrator(audit)
-
-    print(f"审计日志: {args.log}（run_id={audit.run_id}）\n")
+    print(f"审计日志: {args.log}\n")
 
     rows = []
     for emp in employees:
         code = emp["emp_code"]
-        summary = orchestrator.run(
+        summary = Orchestrator(AuditLogger(args.log)).run(
             emp,
             checklists=checklists,
             material_package=packages.get(code, {}),
@@ -73,6 +70,7 @@ def main() -> None:
         )
 
     results_path = ROOT / "logs" / "demo_results.json"
+    results_path.parent.mkdir(exist_ok=True)
     results_path.write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\n完整结果已写入 {results_path}")
 

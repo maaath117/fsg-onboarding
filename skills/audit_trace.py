@@ -60,10 +60,10 @@ def trace_employee(records: list[dict[str, Any]], employee_code: str | None = No
         elif event == EVENT_REFUSED:
             refusals.append(rec)
 
-    # 某员工只要有过任一次人工改判，就把该员工的所有 run_end 标成"曾改判"
-    overridden_employees = {rec.get("employee_code") for rec in overrides}
+    # 按员工与运行号关联，避免本次复核污染历史结果。
+    overridden_runs = {(rec.get("employee_code"), rec.get("run_id")) for rec in overrides}
     for run in runs:
-        if run["employee_code"] in overridden_employees:
+        if (run["employee_code"], run["run_id"]) in overridden_runs:
             run["human_override"] = True
 
     return {

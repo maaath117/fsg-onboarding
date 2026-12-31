@@ -74,8 +74,13 @@ def parse_checklist(payload: Any) -> dict[str, Any]:
             raise ContractError(f"{where}.item_id 不能为空")
         if item_id in seen:
             raise ContractError(f"清单条目编号重复：{item_id}")
+        if (type(raw.get("quantity")) is not int or raw["quantity"] < 1
+                or type(raw.get("required")) is not bool):
+            raise ContractError("数量和必交标记无效")
         seen.add(item_id)
         name = _require(raw, "name", str, where)
+        if not name.strip() or any(x["name"].strip() == name.strip() for x in normalized):
+            raise ContractError("清单名称为空或重复")
         normalized.append(
             {
                 "item_id": item_id,
@@ -113,11 +118,16 @@ def parse_package(payload: Any) -> dict[str, Any]:
         if entry_hit:
             raise ContractError(f"{where} 携带原件/影像内容字段：{sorted(entry_hit)}")
         name = _require(raw, "name", str, where)
+        file = _require(raw, "file", str, where)
+        if not file.strip() or any(x["file"] == file.strip() for x in submitted):
+            raise ContractError("附件编号为空或重复")
+        if not name.strip() or not isinstance(raw.get("note", ""), str):
+            raise ContractError("材料名称或备注异常")
         submitted.append(
             {
-                "file": raw.get("file") or "",
+                "file": file.strip(),
                 "name": name,
-                "readable": bool(raw.get("readable", True)),
+                "readable": _require(raw, "readable", bool, where),
                 "note": raw.get("note") or "",
             }
         )

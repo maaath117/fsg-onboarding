@@ -1,0 +1,34 @@
+name: Offline regression
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test agents and contracts
+        run: |
+          python -m unittest discover -s eval
+          python -m unittest discover -s agents/member_a/tests -t .
+          python -m unittest discover -s agents/member_b/tests -t .
+          node --test eval/notice-draft/test.js
+          node eval/notice-draft/page-test.js
+          python run_governance_drill.py
+          python run_demo.py
+      - name: Check reproducible outputs
+        run: |
+          python workbench.py --replay docs/examples/E1001.json
+          python verify_matrix.py > logs/matrix.md
+          diff -u docs/05-回归矩阵.md logs/matrix.md
+          python workbench.py --out logs/rebuilt.html
+          cmp 一次告知工作台.html logs/rebuilt.html

@@ -191,18 +191,16 @@ class Agent4NoticeDraftTests(unittest.TestCase):
     def test_orchestrator_end_to_end_with_real_agent4(self):
         """验证真实 Agent 4 接入组长 Orchestrator 后的完整链路。"""
         ctx = make_full_ctx()
-        a2_res = ctx["upstream"]["agent2_material_check"]
-        a3_res = ctx["upstream"]["agent3_change_impact"]
-
-        agents = {
-            "agent1_region_match": agent1_region_match.run,
-            "agent2_material_check": lambda _c: copy.deepcopy(a2_res),
-            "agent3_change_impact": lambda _c: copy.deepcopy(a3_res),
-            "agent4_notice_draft": agent4_notice_draft.run,
-        }
+        # 让复核器也能核查来源，使用真实 Agent 2、3 和完整合成材料包。
+        from skills.orchestrator import DEFAULT_AGENTS
+        agents = dict(DEFAULT_AGENTS)
+        package = {"submitted": [
+            {"name": item["name"], "file": item["item_id"] + ".pdf", "readable": True}
+            for item in ctx["checklist"]["items"] if item["item_id"] not in ("PHOTO", "BANK_CARD")
+        ]}
         with tempfile.TemporaryDirectory() as tmp:
             orch = Orchestrator(AuditLogger(Path(tmp) / "audit.jsonl"), agents=agents)
-            summary = orch.run(EMPLOYEES["E1001"], checklists=CHECKLISTS)
+            summary = orch.run(EMPLOYEES["E1001"], checklists=CHECKLISTS, material_package=package)
             self.assertEqual(summary["outcome"], OUTCOME_NOTICE_READY)
             self.assertEqual(summary["checklist_version"], "SZ-2026.1")
             self.assertEqual([i["item_id"] for i in summary["notice"]["items"]], ["PHOTO", "BANK_CARD"])
@@ -215,7 +213,7 @@ class Agent4NoticeDraftTests(unittest.TestCase):
                 ),
             )
             orch_pending = Orchestrator(AuditLogger(Path(tmp) / "audit2.jsonl"), agents=agents_pending)
-            summary_pending = orch_pending.run(EMPLOYEES["E1001"], checklists=CHECKLISTS)
+            summary_pending = orch_pending.run(EMPLOYEES["E1001"], checklists=CHECKLISTS, material_package=package)
             self.assertEqual(summary_pending["outcome"], OUTCOME_NOTICE_PENDING)
             self.assertEqual(summary_pending["notice"]["title"], "正在核实")
             self.assertNotIn("items", summary_pending["notice"])

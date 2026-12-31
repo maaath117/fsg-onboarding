@@ -1,0 +1,48 @@
+{
+  "code": "E1001",
+  "version": "SZ-2026.1",
+  "source": "75bd0878864a73a33ce4b9c7613f56853c2cdcd4714c45ef1c6759fc7aeb58c9",
+  "counts": {
+    "PHOTO": 1,
+    "LABOR_CONTRACT": 1
+  },
+  "history": [
+    {
+      "at": "2026/12/31 12:30:12",
+      "action": "一寸证件照 · 初核 → 1",
+      "after": "待复核"
+    },
+    {
+      "at": "2026/12/31 12:30:12",
+      "action": "劳动合同（苏州版） · 初核 → 1",
+      "after": "有草稿"
+    }
+  ],
+  "result": {
+    "status": "notice_ready",
+    "draft": "入职材料补件告知单（草稿）\n您好！我们已按苏州服务地区清单 SZ-2026.1（2026-03-01 生效）核对材料。\n请一次补齐以下 3 项材料。\n1. 一寸证件照（编号 PHOTO，依据版本 SZ-2026.1）— 请补交纸质照片 3 张\n2. 居住证或租房合同（编号 RESIDENCE，依据版本 SZ-2026.1）— 请补交居住证复印件或经备案的租房合同 1 份\n3. 苏州本地开户储蓄卡复印件（编号 BANK_CARD，依据版本 SZ-2026.1）— 请补交苏州本地开户的本人储蓄卡复印件 1 份\n仅供服务顾问复核，未发送，不构成入职结论。",
+    "ids": [
+      "PHOTO",
+      "RESIDENCE",
+      "BANK_CARD"
+    ],
+    "steps": [
+      {
+        "status": "ok",
+        "reason": null
+      },
+      {
+        "status": "ok",
+        "reason": null
+      },
+      {
+        "status": "ok",
+        "reason": null
+      },
+      {
+        "status": "ok",
+        "reason": null
+      }
+    ]
+  }
+}

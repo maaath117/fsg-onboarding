@@ -17,7 +17,7 @@ from typing import Any
 
 from agents.member_a.guard import AuditTrail, MaterialGate, PermissionDenied
 from agents.member_a.models import ALLOWED_META_FIELDS, ContractError, parse_checklist, parse_package
-from skills.material_check import STATE_PENDING, check_items
+from skills.material_check import STATE_PENDING, check_items, name_base
 
 AGENT_NAME = "agent2_material_check"
 
@@ -97,6 +97,10 @@ class MaterialCheckAgent:
         )
 
         # ---- 4. 调工具包做逐项比对
+        known = {name_base(x["name"]) for x in parsed_checklist["items"]}
+        if any(name_base(x["name"]) not in known for x in metadata["submitted"]):
+            return self._unresolved("unidentified_material", trail,
+                                    message="存在无法归类的附件，需人工核实", data={})
         result = check_items(parsed_checklist["items"], metadata["submitted"])
         trail.record(
             "skill.material_check",

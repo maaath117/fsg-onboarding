@@ -17,6 +17,10 @@
 from __future__ import annotations
 
 from typing import Any, Callable
+from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
+from skills.notice_draft import render
+from skills.review import review_materials, verify_notice, verify_route
 
 from agents import (
     agent1_region_match,
@@ -100,13 +104,18 @@ class Orchestrator:
         self.audit.log(EVENT_DISPATCH, agent=name, **log_ctx)
 
         try:
-            result = self.agents[name](ctx)
+            result = self.agents[name](deepcopy(ctx))
+            if (not isinstance(result, dict) or result.get("agent") != name
+                    or result.get("status") not in ("ok", "unresolved", "error")
+                    or not isinstance(result.get("data"), dict)
+                    or not isinstance(result.get("evidence", {}), dict)):
+                raise ValueError("invalid_envelope")
         except Exception as exc:  # noqa: BLE001 —— 单路异常必须被收编成信封
             result = envelope(
                 name,
                 STATUS_ERROR,
                 reason=f"exception:{type(exc).__name__}",
-                evidence={"error": str(exc)},
+                evidence={},
             )
 
         self.audit.log(
@@ -114,6 +123,9 @@ class Orchestrator:
             agent=name,
             status=result.get("status"),
             detail={"reason": result.get("reason")},
+            missing_item_ids=(result["data"].get("missing_item_ids")
+                              if name == "agent2_material_check" and
+                              isinstance(result["data"].get("missing_item_ids"), list) else []),
             **log_ctx,
         )
         return result
@@ -126,6 +138,7 @@ class Orchestrator:
         checklists: dict[str, Any],
         material_package: dict[str, Any] | None = None,
         transfer_records: list[dict[str, Any]] | None = None,
+        review: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """跑一个员工的入职材料预检，返回运行摘要（dict，可直接 json.dumps）。"""
         log_ctx: dict[str, Any] = {
@@ -146,6 +159,11 @@ class Orchestrator:
             {"employee": employee, "checklists": checklists},
             log_ctx,
         )
+        if a1["status"] == STATUS_OK:
+            try:
+                verify_route(employee, checklists, a1["data"])
+            except (TypeError, KeyError, ValueError, AttributeError):
+                a1 = envelope("agent1_region_match", STATUS_ERROR, reason="lock_conflict")
         results["agent1_region_match"] = a1
 
         if a1["status"] != STATUS_OK:
@@ -184,50 +202,43 @@ class Orchestrator:
         )
 
         # ---- 第 2、3 步：两路独立核对（一路失败不影响另一路）----
-        a2 = self._dispatch(
-            "agent2_material_check",
-            {
-                "employee": employee,
-                "checklist": checklist,
-                "material_package": material_package if material_package is not None else {},
-            },
-            log_ctx,
-        )
+        package = material_package if material_package is not None else {}
+        transfers = transfer_records if transfer_records is not None else []
+        common = {"employee": employee, "checklist": checklist}
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            material = pool.submit(self._dispatch, "agent2_material_check",
+                                   dict(common, material_package=package), log_ctx)
+            change = pool.submit(self._dispatch, "agent3_change_impact",
+                                 dict(common, transfers=transfers, checklists=checklists), log_ctx)
+            a2, a3 = material.result(), change.result()
+        try:
+            a2 = review_materials(a2, review, employee, checklist, self.audit, log_ctx)
+        except (TypeError, KeyError, ValueError, AttributeError):
+            a2 = envelope("agent2_material_check", STATUS_ERROR, reason="invalid_review")
         results["agent2_material_check"] = a2
-
-        a3 = self._dispatch(
-            "agent3_change_impact",
-            {
-                "employee": employee,
-                "checklist": checklist,
-                "transfers": transfer_records if transfer_records is not None else [],
-                "checklists": checklists,
-            },
-            log_ctx,
-        )
         results["agent3_change_impact"] = a3
-
-        # ---- 第 4 步：汇合「一次告知草稿」 ----
-        a4 = self._dispatch(
-            "agent4_notice_draft",
-            {"employee": employee, "checklist": checklist, "upstream": dict(results)},
-            log_ctx,
-        )
-        results["agent4_notice_draft"] = a4
-
-        unresolved_agents = [name for name, res in results.items() if res.get("status") != STATUS_OK]
-        missing_item_ids = list(a2.get("data", {}).get("missing_item_ids") or [])
-
-        if unresolved_agents:
-            outcome = OUTCOME_NOTICE_PENDING
-            notice = a4.get("data", {}).get("notice") or {
-                "title": "正在核实",
-                "message": "部分环节还在核实中，暂不能出具完整缺件清单；核实完成后会一次告知。",
-                "pending_agents": unresolved_agents,
-            }
+        a4 = self._dispatch("agent4_notice_draft", dict(common, upstream=results), log_ctx)
+        pending = [name for name, res in results.items() if res["status"] != STATUS_OK]
+        if pending or a4["status"] != STATUS_OK:
+            a4 = agent4_notice_draft.hold("upstream_unresolved" if pending else "draft_unresolved", pending)
         else:
-            outcome = OUTCOME_NOTICE_READY
-            notice = a4.get("data", {}).get("notice")
+            try:
+                # 只向独立复核传结构化字段，避免正文和条目出现两套结论。
+                proposed = a4["data"]["notice"]
+                if proposed.get("draft_text") != render(proposed):
+                    raise ValueError("draft_text_mismatch")
+                verify_notice(employee, checklists, checklist, package, transfers,
+                              a2["data"], a3["data"], {k: v for k, v in proposed.items() if k != "draft_text"}, review)
+            except (TypeError, KeyError, ValueError, AttributeError, StopIteration, OverflowError):
+                a4 = agent4_notice_draft.hold("independent_check_failed")
+        results["agent4_notice_draft"] = a4
+        unresolved_agents = [name for name, res in results.items() if res["status"] != STATUS_OK]
+        outcome = OUTCOME_NOTICE_PENDING if unresolved_agents else OUTCOME_NOTICE_READY
+        notice = a4["data"]["notice"]
+        missing_item_ids = [] if unresolved_agents else a2["data"]["missing_item_ids"]
+        self.audit.log("release_check", agent="verifier", status=a4["status"],
+                       detail={"reason": a4.get("reason"),
+                               "requested_ids": [i["item_id"] for i in notice.get("items", [])]}, **log_ctx)
 
         summary = self._summary(
             employee,
@@ -262,6 +273,7 @@ class Orchestrator:
             "checklist_version": a1_data.get("version"),
             "effective_from": a1_data.get("effective_from"),
             "missing_item_ids": list(missing_item_ids),
+            "requested_item_ids": [i["item_id"] for i in (notice or {}).get("items", [])],
             "unresolved_agents": list(unresolved_agents),
             "notice": notice,
             "agent_results": results,
@@ -272,6 +284,8 @@ class Orchestrator:
             EVENT_RUN_END,
             status=summary["outcome"],
             missing_item_ids=summary.get("missing_item_ids") or [],
+            human_override=True if summary["agent_results"].get(
+                "agent2_material_check", {}).get("evidence", {}).get("reviewed") else None,
             detail={
                 "unresolved_agents": summary.get("unresolved_agents"),
                 "checklist_version": summary.get("checklist_version"),

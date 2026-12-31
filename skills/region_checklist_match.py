@@ -20,7 +20,8 @@ def _parse_iso_date(value: Any) -> date | None:
     if not isinstance(value, str):
         return None
     try:
-        return date.fromisoformat(value)
+        d = date.fromisoformat(value)
+        return d if value == d.isoformat() else None
     except ValueError:
         return None
 
@@ -90,11 +91,14 @@ def match_checklist(checklists: dict[str, Any], employee: dict[str, Any]) -> dic
     for version in region_versions:
         effective = _parse_iso_date(version.get("effective_from"))
         if effective is None:
-            # 数据脏了：这条版本不参与筛选，但在 evidence 里留痕，便于倒查
+            # 同区存在脏日期时无法证明哪版最新
             evidence.setdefault("invalid_effective_from", []).append(version.get("version"))
             continue
         parsed.append((effective, version))
 
+    if evidence.get("invalid_effective_from"):
+        return _unresolved(region=region, reference_date=reference_raw,
+                           reason="invalid_effective_from", evidence=evidence)
     if not parsed:
         evidence["available_regions"] = sorted({v.get("region") for v in all_versions if v.get("region")})
         return _unresolved(
@@ -117,8 +121,11 @@ def match_checklist(checklists: dict[str, Any], employee: dict[str, Any]) -> dic
             evidence=evidence,
         )
 
-    # 同一天有多个版本时取版本号字典序最大的那个，保证结果确定（正常数据不会出现）
-    _, chosen = max(eligible, key=lambda pair: (pair[0], str(pair[1].get("version", ""))))
+    start, chosen = eligible[-1]
+    if (not chosen.get("version") or sum(d == start for d, _ in eligible) != 1
+            or sum(v.get("version") == chosen["version"] for v in all_versions) != 1):
+        return _unresolved(region=region, reference_date=reference_raw,
+                           reason="ambiguous_version", evidence=evidence)
     return {
         "status": "ok",
         "region": region,

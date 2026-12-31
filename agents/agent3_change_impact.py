@@ -62,8 +62,6 @@ def _to_member_b_version(checklist: dict[str, Any]) -> dict[str, Any]:
                 "item_id": item.get("item_id"),
                 "item_name": item.get("name", ""),
                 "required": item.get("required"),
-                # 成员 B 目前的比对字段只有 item_name / required；
-                # quantity / format 先透传过去，等他扩展 ITEM_FIELDS_TO_COMPARE 即可生效
                 "quantity": item.get("quantity"),
                 "format": item.get("format"),
                 "seq": seq,
@@ -142,7 +140,19 @@ def run(ctx: dict[str, Any]) -> dict[str, Any]:
             evidence={"rule_hit": "R3-无调动记录"},
         )
 
-    transfer = transfers[0]  # 当前 data 每个员工最多 1 条调动记录
+    if not isinstance(transfers, list) or len(transfers) != 1:
+        return envelope(AGENT_NAME, STATUS_UNRESOLVED, reason="transfer_chain_review",
+                        evidence={"message": "多次调动需核实完整时间线", "manual_review_required": True})
+    transfer = transfers[0]
+    day = _parse_iso(transfer.get("effective_date"))
+    ref = _parse_iso(employee.get("onboarding_date"))
+    if day and (not ref or day > ref or day.isoformat() != transfer["effective_date"]
+                or transfer.get("confirmed") is not True
+                or transfer.get("status", "confirmed") != "confirmed"
+                or transfer.get("to_region") != checklist["region"]
+                or transfer.get("employee_id", employee["emp_code"]) != employee["emp_code"]):
+        return envelope(AGENT_NAME, STATUS_UNRESOLVED, reason="transfer_conflict",
+                        evidence={"message": "请核对调动归属、确认状态、目标地区与日期", "manual_review_required": True})
     record = _to_transfer_record(employee, transfer, 0)
     after_version = _to_member_b_version(checklist)
     before_version = _before_version(checklists, transfer)
@@ -170,6 +180,7 @@ def run(ctx: dict[str, Any]) -> dict[str, Any]:
         impact = raw.get("impact") or {}
         data = {
             "transfer_found": True,
+            "transfer_date": transfer["effective_date"],
             "before_version": raw.get("before_version_no"),
             "after_version": raw.get("after_version_no"),
             "added_item_ids": [i["item_id"] for i in impact.get("added", [])],

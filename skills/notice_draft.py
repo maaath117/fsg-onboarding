@@ -23,7 +23,7 @@ UPSTREAM_ORDER: tuple[str, ...] = (
 DRAFT_TITLE = "入职材料补件告知单（草稿）"
 PENDING_TITLE = "正在核实"
 PENDING_MESSAGE = "正在核实"
-DRAFT_DISCLAIMER = "本告知为草稿，须服务顾问确认后发出；不构成入职结论"
+DRAFT_DISCLAIMER = "仅供服务顾问复核，未发送，不构成入职结论。"
 REFUSED_MESSAGE = "仅支持生成入职材料补件告知草稿，不办理入职、不判断用工合法性、不直接发送通知。"
 
 
@@ -78,32 +78,6 @@ def build_pending_notice(pending_agents: list[str]) -> dict[str, Any]:
         "message": PENDING_MESSAGE,
         "pending_agents": list(pending_agents),
     }
-
-
-def _format_item_action(
-    checklist_item: dict[str, Any],
-    changed_info: list[dict[str, Any]],
-) -> str:
-    fmt = checklist_item.get("format")
-    qty = checklist_item.get("quantity")
-    parts: list[str] = []
-    if _non_empty_str(fmt):
-        parts.append(f"请补交（{fmt.strip()}）")
-    elif isinstance(qty, int) and qty > 0:
-        parts.append(f"请补交 {qty} 份")
-    else:
-        parts.append("请补交该项材料")
-
-    if changed_info:
-        notes = [
-            f"{c.get('field')}由 {c.get('before')} 变更为 {c.get('after')}"
-            for c in changed_info
-            if _non_empty_str(c.get("field"))
-        ]
-        if notes:
-            parts.append("调动变更：" + "；".join(notes))
-
-    return "；".join(parts)
 
 
 def reconcile_upstream(ctx: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
@@ -222,13 +196,8 @@ def reconcile_upstream(ctx: dict[str, Any]) -> tuple[dict[str, Any], list[dict[s
     if not added_ids.issubset(catalog_ids) or not removed_ids.isdisjoint(catalog_ids):
         raise NoticeDraftError("change_conflict", "调动增减条目与当前清单目录冲突", pending_agents=["agent3_change_impact"])
 
-    changed_by_id: dict[str, list[dict[str, Any]]] = {}
-    raw_changed = a3_data.get("changed_items", [])
-    if not isinstance(raw_changed, list):
-        raise NoticeDraftError("bad_change", "changed_items 必须为列表", pending_agents=["agent3_change_impact"])
-    for ch in raw_changed:
-        if isinstance(ch, dict) and _non_empty_str(ch.get("item_id")):
-            changed_by_id.setdefault(ch["item_id"], []).append(ch)
+    if not isinstance(a3_data.get("changed_items", []), list):
+        raise NoticeDraftError("bad_change", "调动差异格式错误")
 
     # 校验 Agent 2 逐项核对结果：仅允许「有」「缺」，不得有重复、未知或遗漏条目
     raw_a2_items = a2_data.get("items")
@@ -260,18 +229,26 @@ def reconcile_upstream(ctx: dict[str, Any]) -> tuple[dict[str, Any], list[dict[s
     # 仅按当前清单顺序筛选状态为「缺」的条目：
     # - 调动新增项如果员工已提交（状态为「有」），不重复催交
     # - 调动取消项不在当前清单中，即使历史状态为「缺」也不催交
+    verified = {row["item_id"]: row.get("verified", 0) for row in raw_a2_items}
     missing_items: list[dict[str, Any]] = []
     for entry in catalog_items:
         item_id = entry["item_id"]
-        if states[item_id] != "缺":
+        if states[item_id] != "缺" or not entry.get("required", True):
             continue
+        quantity = entry.get("quantity", 1)
+        n = verified[item_id]
+        if type(n) is not int or type(quantity) is not int or not 0 <= n < quantity:
+            raise NoticeDraftError("invalid_items", "已核数量与缺件状态不一致")
+        gap = quantity - n
+        action = (f"请补交纸质照片 {gap} 张" if item_id == "PHOTO"
+                  else "请补交" + (entry.get("format") or f"{gap} 份"))
         missing_items.append(
             {
                 "item_id": item_id,
                 "name": entry["name"],
-                "action": _format_item_action(entry, changed_by_id.get(item_id, [])),
+                "action": action,
+                "quantity": gap,
                 "basis_version": version,
-                "is_transfer_added": item_id in added_ids,
             }
         )
 
@@ -279,7 +256,8 @@ def reconcile_upstream(ctx: dict[str, Any]) -> tuple[dict[str, Any], list[dict[s
     if "missing_item_ids" in a2_data and a2_data["missing_item_ids"] is not None:
         declared = set(_unique_id_list(a2_data["missing_item_ids"], "invalid_items", "missing_item_ids"))
         effective_declared = declared - removed_ids
-        computed = {row["item_id"] for row in missing_items}
+        # 材料核对的内部缺项含选交，草稿仅请求必交项。
+        computed = {key for key in catalog_ids if states[key] == "缺"}
         if effective_declared != computed:
             raise NoticeDraftError(
                 "invalid_items",
@@ -297,31 +275,19 @@ def reconcile_upstream(ctx: dict[str, Any]) -> tuple[dict[str, Any], list[dict[s
 
 def render_notice(checklist_meta: dict[str, Any], missing_items: list[dict[str, Any]]) -> dict[str, Any]:
     """将已校验的缺项明细渲染为结构化告知草稿与大白话正文。"""
-    region = checklist_meta["region"]
-    version = checklist_meta["version"]
-    effective_from = checklist_meta["effective_from"]
-    header = f"{region}服务地区清单 {version}（{effective_from} 生效）"
-
-    if not missing_items:
-        draft_text = (
-            f"您好！按{header}核对，本轮没有需要补交的材料。\n"
-            f"（{DRAFT_DISCLAIMER}）"
-        )
-    else:
-        lines = [f"您好！按{header}核对，请一次补齐以下 {len(missing_items)} 项材料："]
-        for idx, item in enumerate(missing_items, start=1):
-            lines.append(
-                f"{idx}. {item['name']}（编号 {item['item_id']}，依据版本 {item['basis_version']}）— {item['action']}"
-            )
-        lines.append("如已补交，请联系服务顾问核对，避免重复提交。")
-        lines.append(f"（{DRAFT_DISCLAIMER}）")
-        draft_text = "\n".join(lines)
-
-    return {
-        "title": DRAFT_TITLE,
-        "version": version,
-        "effective_from": effective_from,
+    notice = {
+        "title": DRAFT_TITLE if missing_items else "材料核对记录（草稿）",
+        **checklist_meta,
         "items": missing_items,
-        "draft_text": draft_text,
         "disclaimer": DRAFT_DISCLAIMER,
     }
+    notice["draft_text"] = render(notice)
+    return notice
+
+
+def render(notice):
+    header = f"您好！我们已按{notice['region']}服务地区清单 {notice['version']}（{notice['effective_from']} 生效）核对材料。"
+    lines = [f"{i}. {r['name']}（编号 {r['item_id']}，依据版本 {r['basis_version']}）— {r['action']}"
+             for i, r in enumerate(notice["items"], 1)]
+    lead = f"请一次补齐以下 {len(lines)} 项材料。" if lines else "本次没有需要补交的材料。"
+    return "\n".join([notice["title"], header, lead, *lines, notice["disclaimer"]])
