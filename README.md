@@ -34,6 +34,16 @@ flowchart LR
   BASE[编排底座：编排调度 / 契约校验 / 审计日志] -.-> A1 & A2 & A3 & A4
 ```
 
+## 团队成员
+
+| 姓名 | GitHub | 角色 |
+|---|---|---|
+| 马天航 | [@maaath117](https://github.com/maaath117) | 组长 · 底座 + Agent 1 |
+| 陈嘉烨 | [@Fr4nk-ciuu](https://github.com/Fr4nk-ciuu) | 成员（待认领） |
+| 何炎锋 | [@yengh350-dev](https://github.com/yengh350-dev) | 成员（待认领） |
+| 潘睿祺 | [@panruiqi81](https://github.com/panruiqi81) | 成员（待认领） |
+| 陆文雨 | [@Emily-0717](https://github.com/Emily-0717) | 成员（待认领） |
+
 ## 四人分工与 7 个自研 Skill
 
 | 角色 | 负责 Agent | 专属 Skill | 底座 Skill |
