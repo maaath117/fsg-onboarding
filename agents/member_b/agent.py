@@ -291,6 +291,8 @@ class ChangeImpactAgent:
             for it in items:
                 flag = "" if it.get("required") is None else ("必填" if it["required"] else "选填")
                 name = f"{it['item_name']}" + (f"（{flag}）" if flag else "")
+                if it.get("quantity") is not None:
+                    name += f" ×{it['quantity']}"  # 份数 / 张数，变动明细见 action
                 lines.append(f"  - [{it['item_id']}] {it['action']}：{name}｜依据版本 {it['basis_version']}")
 
         block("需追加", impact["added"])

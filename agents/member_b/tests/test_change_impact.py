@@ -211,5 +211,95 @@ class AgentTests(unittest.TestCase):
         self.assertNotIn("note", json.dumps(r, ensure_ascii=False))
 
 
+def _v(version_no, items):
+    return {"version_no": version_no, "region": "X", "items": items}
+
+
+class QuantityFormatTests(unittest.TestCase):
+    """quantity（份数 / 张数）与 format（格式要求）也要比对出来。"""
+
+    BEFORE = _v("OLD", [
+        {"item_id": "PHOTO", "item_name": "一寸证件照", "required": True, "quantity": 2, "format": "纸质 2 张"},
+        {"item_id": "SOCIAL", "item_name": "社保缴纳记录", "required": True, "quantity": 1, "format": "近 3 个月缴费明细"},
+        {"item_id": "ID", "item_name": "身份证复印件", "required": True, "quantity": 1, "format": "正反面复印件 1 份"},
+    ])
+    AFTER = _v("NEW", [
+        {"item_id": "PHOTO", "item_name": "一寸证件照", "required": True, "quantity": 3, "format": "纸质 3 张"},
+        {"item_id": "SOCIAL", "item_name": "社保缴纳记录", "required": True, "quantity": 1, "format": "近 6 个月缴费明细"},
+        {"item_id": "ID", "item_name": "身份证复印件", "required": True, "quantity": 1, "format": "正反面复印件 1 份"},
+    ])
+
+    def test_quantity_change_detected(self):
+        out = diff_checklists(self.BEFORE, self.AFTER)
+        photo = next(i for i in out["changed"] if i["item_id"] == "PHOTO")
+        self.assertIn({"field": "quantity", "before": 2, "after": 3}, photo["changes"])
+        self.assertIn("份数调整（2 → 3）", photo["action"])
+
+    def test_format_change_detected(self):
+        out = diff_checklists(self.BEFORE, self.AFTER)
+        social = next(i for i in out["changed"] if i["item_id"] == "SOCIAL")
+        self.assertEqual(social["changes"], [{"field": "format", "before": "近 3 个月缴费明细", "after": "近 6 个月缴费明细"}])
+        self.assertIn("格式调整（「近 3 个月缴费明细」→「近 6 个月缴费明细」）", social["action"])
+
+    def test_counts_and_unchanged(self):
+        out = diff_checklists(self.BEFORE, self.AFTER)
+        self.assertEqual([i["item_id"] for i in out["changed"]], ["PHOTO", "SOCIAL"])
+        self.assertEqual([i["item_id"] for i in out["unchanged"]], ["ID"])
+        self.assertEqual(out["counts"]["changed"], 2)
+
+    def test_missing_on_both_sides_is_unchanged(self):
+        """旧数据不带这两个字段时，行为与以前完全一致。"""
+        before = _v("OLD", [{"item_id": "M01", "item_name": "身份证", "required": True}])
+        after = _v("NEW", [{"item_id": "M01", "item_name": "身份证", "required": True}])
+        self.assertEqual(diff_checklists(before, after)["counts"]["unchanged"], 1)
+
+    def test_field_added_later_counts_as_change(self):
+        before = _v("OLD", [{"item_id": "M01", "item_name": "身份证", "required": True}])
+        after = _v("NEW", [{"item_id": "M01", "item_name": "身份证", "required": True, "quantity": 2}])
+        out = diff_checklists(before, after)
+        self.assertEqual(out["counts"]["changed"], 1)
+        self.assertIn("未注明", out["changed"][0]["action"])
+
+    def test_required_change_still_described_with_other_fields(self):
+        before = _v("OLD", [{"item_id": "M07", "item_name": "背景调查授权书", "required": True, "quantity": 1}])
+        after = _v("NEW", [{"item_id": "M07", "item_name": "背景调查授权书", "required": False, "quantity": 1}])
+        self.assertEqual(diff_checklists(before, after)["changed"][0]["action"], "不再强制（原为必填，现为可选）")
+
+    def test_entries_carry_quantity_and_format(self):
+        out = diff_checklists(self.BEFORE, self.AFTER)
+        self.assertEqual(out["changed"][0]["quantity"], 3)
+        self.assertEqual(out["changed"][0]["format"], "纸质 3 张")
+
+
+class MainChainAdapterTests(unittest.TestCase):
+    """通过组长的适配层 + 组长的正式数据，验证改完「自动生效」。"""
+
+    def test_lead_data_shanghai_to_suzhou(self):
+        root = REPO_ROOT
+        with open(os.path.join(root, "data", "region_checklists.json"), encoding="utf-8") as f:
+            checklists = json.load(f)
+        with open(os.path.join(root, "data", "employees.json"), encoding="utf-8") as f:
+            employees = {e["emp_code"]: e for e in json.load(f)["employees"]}
+        with open(os.path.join(root, "data", "transfer_records.json"), encoding="utf-8") as f:
+            transfers = json.load(f)["transfers"]
+
+        from agents import agent3_change_impact
+        from skills.region_checklist_match import match_checklist
+
+        employee = employees["E1001"]
+        ctx = {
+            "employee": employee,
+            "checklist": match_checklist(checklists, employee),
+            "transfers": transfers.get("E1001", []),
+            "checklists": checklists,
+        }
+        res = agent3_change_impact.run(ctx)
+        self.assertEqual(res["status"], "ok")
+        changed = {i["item_id"]: i for i in res["data"]["changed_items"]}
+        self.assertIn({"field": "quantity", "before": 2, "after": 4}, changed["PHOTO"]["changes"])  # 上海版 2 张 → 苏州版 4 张
+        self.assertIn({"field": "format", "before": "近 3 个月缴费明细", "after": "近 6 个月缴费明细"},
+                      changed["SOCIAL_SECURITY"]["changes"])
+
+
 if __name__ == "__main__":
     unittest.main()

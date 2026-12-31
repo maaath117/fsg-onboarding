@@ -13,7 +13,10 @@ from __future__ import annotations
 from typing import Any, Dict, List
 
 # 比对「共有条目」时关注哪些字段
-ITEM_FIELDS_TO_COMPARE = ("item_name", "required")
+#   item_name  材料名称          required  是否必填
+#   quantity   份数 / 张数       format    格式要求（如「近 6 个月缴费明细」「纸质 3 张」）
+# 两个版本都没有该字段（None == None）视为不变，所以旧数据不带这两个字段也能直接用。
+ITEM_FIELDS_TO_COMPARE = ("item_name", "required", "quantity", "format")
 
 # 每类差异对应的动作说明（「取消」只表示新地区清单不再要求，不代表删除员工已交原件）
 ACTION_ADD = "需追加"
@@ -48,10 +51,37 @@ def _entry(item: Dict[str, Any], basis_version: str, action: str) -> Dict[str, A
         "item_id": item["item_id"],
         "item_name": item.get("item_name", ""),
         "required": item.get("required"),
+        "quantity": item.get("quantity"),
+        "format": item.get("format"),
         "seq": item.get("seq"),
         "action": action,
         "basis_version": basis_version,
     }
+
+
+def _fmt(value: Any) -> str:
+    """把字段值写成人话，用于动作说明。"""
+    if value is None or (isinstance(value, str) and not value.strip()):
+        return "未注明"
+    if isinstance(value, bool):
+        return "必填" if value else "可选"
+    return str(value)
+
+
+def _describe(change: Dict[str, Any]) -> str:
+    """把单个字段的变化写成一句描述。只陈述清单层面的差异，不下任何「能不能入职」的结论。"""
+    field, old, new = change["field"], change["before"], change["after"]
+    if field == "required":
+        if old is False and new is True:
+            return "需追加（原为可选，现为必填）"
+        if old is True and new is False:
+            return "不再强制（原为必填，现为可选）"
+        return f"必填性调整（{_fmt(old)} → {_fmt(new)}）"
+    if field == "quantity":
+        return f"份数调整（{_fmt(old)} → {_fmt(new)}）"
+    if field == "format":
+        return f"格式调整（「{_fmt(old)}」→「{_fmt(new)}」）"
+    return f"名称调整（「{_fmt(old)}」→「{_fmt(new)}」）"
 
 
 def _diff_shared_item(item_id: str, before: Dict[str, Any], after: Dict[str, Any]) -> Dict[str, Any]:
@@ -65,6 +95,8 @@ def _diff_shared_item(item_id: str, before: Dict[str, Any], after: Dict[str, Any
         "item_id": item_id,
         "item_name": after.get("item_name", ""),
         "required": after.get("required"),
+        "quantity": after.get("quantity"),
+        "format": after.get("format"),
         "changes": changes,
         "basis_version": after.get("_basis_version", ""),
         "action": "",
@@ -73,14 +105,8 @@ def _diff_shared_item(item_id: str, before: Dict[str, Any], after: Dict[str, Any
         entry["action"] = "保持不变"
         return entry
 
-    # 只描述清单层面的差异，不下任何「能不能入职」的结论
-    required_change = next((c for c in changes if c["field"] == "required"), None)
-    if required_change and required_change["before"] is False and required_change["after"] is True:
-        entry["action"] = "需追加（原为可选，现为必填）"
-    elif required_change and required_change["before"] is True and required_change["after"] is False:
-        entry["action"] = "不再强制（原为必填，现为可选）"
-    else:
-        entry["action"] = "条目信息有调整"
+    # 有几个字段变了就写几句，用「；」连起来（如「份数调整（2 → 3）；格式调整（…）」）
+    entry["action"] = "；".join(_describe(change) for change in changes)
     return entry
 
 

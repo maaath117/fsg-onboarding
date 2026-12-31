@@ -30,7 +30,8 @@ def _compact(impact: Dict[str, Any]) -> Dict[str, Any]:
     out = {}
     for group in ("added", "removed", "changed", "unchanged"):
         out[group] = [
-            {"item_id": i["item_id"], "item_name": i["item_name"], "required": i["required"],
+            {"item_id": i["item_id"], "item_name": i["item_name"], "required": i.get("required"),
+             "quantity": i.get("quantity"), "format": i.get("format"),
              "action": i["action"], "basis_version": i["basis_version"]}
             for i in impact.get(group, [])
         ]
