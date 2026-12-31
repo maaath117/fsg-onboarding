@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "dataset_note": "教学合成员工调动记录（供成员 B「变更影响」使用）。",
+  "fields": {
+    "from_region": "调动前服务地区",
+    "to_region": "调动后服务地区",
+    "effective_date": "调动生效日（ISO 格式；缺失时为 null，须标「先核实调动生效日」）",
+    "confirmed": "双方是否已确认调动",
+    "note": "场景说明"
+  },
+  "transfers": {
+    "E1001": [
+      {
+        "from_region": "上海",
+        "to_region": "苏州",
+        "effective_date": "2026-03-15",
+        "confirmed": true,
+        "note": "上海 → 苏州 跨区域调动，早于入职日期 2026-04-10"
+      }
+    ],
+    "E1004": [
+      {
+        "from_region": "上海",
+        "to_region": "苏州",
+        "effective_date": null,
+        "confirmed": false,
+        "note": "调动生效日缺失且未确认 → 先核实调动生效日"
+      }
+    ]
+  }
+}

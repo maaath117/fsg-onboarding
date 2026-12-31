@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "dataset_note": "教学合成材料包元数据（供成员 A「材料核对」使用）。只有元数据，不包含任何原件/影像。",
+  "fields": {
+    "submitted": "员工已上传的材料条目：file 文件名、name 员工自己填写的材料名、readable 影像是否可辨认、note 备注",
+    "state_rule": "成员 A 需对照清单逐项给出 有 / 缺 / 待核：清单里有且 readable=true → 有；清单里有但未提交 → 缺；清单里有但 readable=false 或名称无法对应 → 待核（需人工看原件），不得判「有」"
+  },
+  "packages": {
+    "E1001": {
+      "submitted": [
+        { "file": "e1001_id_front.jpg", "name": "身份证复印件", "readable": true, "note": "" },
+        { "file": "e1001_edu.pdf", "name": "学历证书复印件", "readable": true, "note": "" },
+        { "file": "e1001_photo_1.jpg", "name": "一寸证件照", "readable": true, "note": "只上传了 1 张，清单要求 4 张" },
+        { "file": "e1001_contract.pdf", "name": "劳动合同（苏州版）", "readable": false, "note": "扫描件模糊，签字页无法辨认" },
+        { "file": "e1001_ss.pdf", "name": "社保缴纳记录", "readable": true, "note": "" }
+      ]
+    },
+    "E1002": {
+      "submitted": [
+        { "file": "e1002_id.jpg", "name": "身份证复印件", "readable": true, "note": "" },
+        { "file": "e1002_edu.pdf", "name": "学历证书复印件", "readable": true, "note": "" },
+        { "file": "e1002_photo.jpg", "name": "一寸证件照", "readable": true, "note": "2 张" },
+        { "file": "e1002_contract.pdf", "name": "劳动合同（上海版）", "readable": true, "note": "" }
+      ]
+    },
+    "E1005": {
+      "submitted": [
+        { "file": "e1005_id.jpg", "name": "身份证复印件", "readable": true, "note": "" },
+        { "file": "e1005_edu.pdf", "name": "学历证书复印件", "readable": true, "note": "" },
+        { "file": "e1005_photo.jpg", "name": "一寸证件照", "readable": true, "note": "2 张" },
+        { "file": "e1005_contract_old.pdf", "name": "劳动合同（上海版）", "readable": true, "note": "员工交的是旧版模板，SH-2026.1 要求 2026 版" },
+        { "file": "e1005_ss.pdf", "name": "社保缴纳记录", "readable": true, "note": "" }
+      ]
+    }
+  }
+}

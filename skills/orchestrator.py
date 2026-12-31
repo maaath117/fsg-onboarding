@@ -1,0 +1,282 @@
+"""编排调度器（底座 Skill · 组长负责）—— 路由器模式 + 版本未匹配短路 + 未决降级
+
+流程（固定四步，不许跳步）：
+    run_start
+      ├─ 校验委托契约（六字段）→ 派发 Agent 1 地区清单匹配
+      │     ├─ 非 ok（找不到版本）→ 短路：待区域确认；Agent 2/3/4 一律不派发（skip 记审计）
+      │     └─ ok → version_locked（记清单版本号 + 地区表生效日）
+      │               ├─ 派发 Agent 2 材料核对（成员 A）
+      │               ├─ 派发 Agent 3 变更影响（成员 B）—— 两路独立，一路失败不跳过另一路
+      │               └─ 汇合 Agent 4 一次告知草稿（成员 C）
+      │                     ├─ 四路全 ok        → notice_ready：补件告知草稿（待服务顾问确认后发出）
+      │                     └─ 任一路 未决/出错 → notice_pending：只出「正在核实」，不出不全清单
+      └─ run_end（写审计日志：员工代号 / 服务地区 / 清单版本 / 地区表生效日 / 缺项编号 / 是否人工改判）
+
+为什么用"路由器"模式：先判地区、锁版本，锁不上就根本不该往下跑——越跑越是在烧 token 造错误答案。
+"""
+from __future__ import annotations
+
+from typing import Any, Callable
+
+from agents import (
+    agent1_region_match,
+    agent2_material_check,
+    agent3_change_impact,
+    agent4_notice_draft,
+)
+from agents.base import STATUS_ERROR, STATUS_OK, envelope
+from agents.contracts import CONTRACTS
+from skills.audit_logger import AuditLogger
+from skills.contract_validator import validate_contract
+
+# 事件名常量（审计日志里用，防止手写字符串拼错）
+EVENT_RUN_START = "run_start"
+EVENT_RUN_END = "run_end"
+EVENT_DISPATCH = "dispatch"
+EVENT_AGENT_RESULT = "agent_result"
+EVENT_CONTRACT_INVALID = "contract_invalid"
+EVENT_VERSION_LOCKED = "version_locked"
+EVENT_SHORT_CIRCUIT = "short_circuit"
+
+OUTCOME_NEED_REGION_CONFIRM = "need_region_confirm"
+OUTCOME_NOTICE_PENDING = "notice_pending"
+OUTCOME_NOTICE_READY = "notice_ready"
+
+OUTCOME_MESSAGES: dict[str, str] = {
+    OUTCOME_NEED_REGION_CONFIRM: "待区域确认（版本未确定，不进入材料核对，已转人工）",
+    OUTCOME_NOTICE_PENDING: "正在核实（存在未决环节，不出具不完整的缺件清单）",
+    OUTCOME_NOTICE_READY: "已生成补件告知草稿（须服务顾问确认后发出）",
+}
+
+DOWNSTREAM_AGENTS: tuple[str, ...] = (
+    "agent2_material_check",
+    "agent3_change_impact",
+    "agent4_notice_draft",
+)
+
+DEFAULT_AGENTS: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
+    agent1_region_match.AGENT_NAME: agent1_region_match.run,
+    agent2_material_check.AGENT_NAME: agent2_material_check.run,
+    agent3_change_impact.AGENT_NAME: agent3_change_impact.run,
+    agent4_notice_draft.AGENT_NAME: agent4_notice_draft.run,
+}
+
+
+class Orchestrator:
+    """路由器式编排器。agents 参数可注入替身（测试/联调时很方便）。"""
+
+    def __init__(
+        self,
+        audit: AuditLogger,
+        agents: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] | None = None,
+    ) -> None:
+        self.audit = audit
+        self.agents = dict(DEFAULT_AGENTS if agents is None else agents)
+
+    # ------------------------------------------------------------------ 内部：单路派发
+    def _dispatch(
+        self,
+        name: str,
+        ctx: dict[str, Any],
+        log_ctx: dict[str, Any],
+    ) -> dict[str, Any]:
+        """派活前先校验六字段契约；异常兜底成 error 信封，不拖垮其他路。"""
+        check = validate_contract(CONTRACTS.get(name))
+        if not check["ok"]:
+            self.audit.log(
+                EVENT_CONTRACT_INVALID,
+                agent=name,
+                status=STATUS_ERROR,
+                detail={"errors": check["errors"]},
+                **log_ctx,
+            )
+            return envelope(
+                name,
+                STATUS_ERROR,
+                reason="contract_invalid",
+                evidence={"errors": check["errors"]},
+            )
+
+        self.audit.log(EVENT_DISPATCH, agent=name, **log_ctx)
+
+        try:
+            result = self.agents[name](ctx)
+        except Exception as exc:  # noqa: BLE001 —— 单路异常必须被收编成信封
+            result = envelope(
+                name,
+                STATUS_ERROR,
+                reason=f"exception:{type(exc).__name__}",
+                evidence={"error": str(exc)},
+            )
+
+        self.audit.log(
+            EVENT_AGENT_RESULT,
+            agent=name,
+            status=result.get("status"),
+            detail={"reason": result.get("reason")},
+            **log_ctx,
+        )
+        return result
+
+    # ------------------------------------------------------------------ 主入口
+    def run(
+        self,
+        employee: dict[str, Any],
+        *,
+        checklists: dict[str, Any],
+        material_package: dict[str, Any] | None = None,
+        transfer_records: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        """跑一个员工的入职材料预检，返回运行摘要（dict，可直接 json.dumps）。"""
+        log_ctx: dict[str, Any] = {
+            "employee_code": employee.get("emp_code"),
+            "service_region": employee.get("service_region"),
+        }
+        self.audit.log(
+            EVENT_RUN_START,
+            detail={"onboarding_date": employee.get("onboarding_date")},
+            **log_ctx,
+        )
+
+        results: dict[str, dict[str, Any]] = {}
+
+        # ---- 第 1 步：路由 + 版本锁定 ----
+        a1 = self._dispatch(
+            "agent1_region_match",
+            {"employee": employee, "checklists": checklists},
+            log_ctx,
+        )
+        results["agent1_region_match"] = a1
+
+        if a1["status"] != STATUS_OK:
+            # 版本锁不上：短路。下游一个都不派发，绝不"先跑着看看"
+            self.audit.log(
+                EVENT_SHORT_CIRCUIT,
+                agent="orchestrator",
+                status=OUTCOME_NEED_REGION_CONFIRM,
+                detail={"skipped": list(DOWNSTREAM_AGENTS), "reason": a1.get("reason")},
+                **log_ctx,
+            )
+            summary = self._summary(
+                employee,
+                OUTCOME_NEED_REGION_CONFIRM,
+                results=results,
+                unresolved_agents=["agent1_region_match"],
+                notice=None,
+                missing_item_ids=[],
+            )
+            self._log_end(summary, log_ctx)
+            return summary
+
+        checklist: dict[str, Any] = a1["data"]
+        log_ctx["checklist_version"] = checklist.get("version")
+        log_ctx["effective_from"] = checklist.get("effective_from")
+        self.audit.log(
+            EVENT_VERSION_LOCKED,
+            agent="agent1_region_match",
+            status=STATUS_OK,
+            detail={
+                "version": checklist.get("version"),
+                "effective_from": checklist.get("effective_from"),
+                "reference_date": checklist.get("reference_date"),
+            },
+            **log_ctx,
+        )
+
+        # ---- 第 2、3 步：两路独立核对（一路失败不影响另一路）----
+        a2 = self._dispatch(
+            "agent2_material_check",
+            {
+                "employee": employee,
+                "checklist": checklist,
+                "material_package": material_package if material_package is not None else {},
+            },
+            log_ctx,
+        )
+        results["agent2_material_check"] = a2
+
+        a3 = self._dispatch(
+            "agent3_change_impact",
+            {
+                "employee": employee,
+                "checklist": checklist,
+                "transfers": transfer_records if transfer_records is not None else [],
+                "checklists": checklists,
+            },
+            log_ctx,
+        )
+        results["agent3_change_impact"] = a3
+
+        # ---- 第 4 步：汇合「一次告知草稿」 ----
+        a4 = self._dispatch(
+            "agent4_notice_draft",
+            {"employee": employee, "checklist": checklist, "upstream": dict(results)},
+            log_ctx,
+        )
+        results["agent4_notice_draft"] = a4
+
+        unresolved_agents = [name for name, res in results.items() if res.get("status") != STATUS_OK]
+        missing_item_ids = list(a2.get("data", {}).get("missing_item_ids") or [])
+
+        if unresolved_agents:
+            outcome = OUTCOME_NOTICE_PENDING
+            notice = a4.get("data", {}).get("notice") or {
+                "title": "正在核实",
+                "message": "部分环节还在核实中，暂不能出具完整缺件清单；核实完成后会一次告知。",
+                "pending_agents": unresolved_agents,
+            }
+        else:
+            outcome = OUTCOME_NOTICE_READY
+            notice = a4.get("data", {}).get("notice")
+
+        summary = self._summary(
+            employee,
+            outcome,
+            results=results,
+            unresolved_agents=unresolved_agents,
+            notice=notice,
+            missing_item_ids=missing_item_ids,
+        )
+        self._log_end(summary, log_ctx)
+        return summary
+
+    # ------------------------------------------------------------------ 内部：摘要与收尾日志
+    @staticmethod
+    def _summary(
+        employee: dict[str, Any],
+        outcome: str,
+        *,
+        results: dict[str, dict[str, Any]],
+        unresolved_agents: list[str],
+        notice: dict[str, Any] | None,
+        missing_item_ids: list[str],
+    ) -> dict[str, Any]:
+        a1_data = results.get("agent1_region_match", {}).get("data", {})
+        return {
+            "employee_code": employee.get("emp_code"),
+            "service_region": employee.get("service_region"),
+            "client_hq_region": employee.get("client_hq_region"),
+            "onboarding_date": employee.get("onboarding_date"),
+            "outcome": outcome,
+            "message": OUTCOME_MESSAGES[outcome],
+            "checklist_version": a1_data.get("version"),
+            "effective_from": a1_data.get("effective_from"),
+            "missing_item_ids": list(missing_item_ids),
+            "unresolved_agents": list(unresolved_agents),
+            "notice": notice,
+            "agent_results": results,
+        }
+
+    def _log_end(self, summary: dict[str, Any], log_ctx: dict[str, Any]) -> None:
+        self.audit.log(
+            EVENT_RUN_END,
+            status=summary["outcome"],
+            missing_item_ids=summary.get("missing_item_ids") or [],
+            detail={
+                "unresolved_agents": summary.get("unresolved_agents"),
+                "checklist_version": summary.get("checklist_version"),
+                "effective_from": summary.get("effective_from"),
+                "message": summary.get("message"),
+            },
+            **log_ctx,
+        )
