@@ -1,0 +1,27 @@
+{
+  "case_title": "员工材料包还是上海标记：服务地区未确认前不核对",
+  "checklist": "sz_2026q4",
+  "pack": {
+    "employee_code": "E-2087",
+    "pack_id": "PKG-20261219-0013",
+    "region_declared": "上海",
+    "items": [
+      {
+        "file_id": "F-101",
+        "doc_type": "ID_CARD",
+        "pages": 2,
+        "uploaded_at": "2026-12-19",
+        "source_template": "SH-ONB-2025Q2-v1",
+        "readable": true
+      },
+      {
+        "file_id": "F-102",
+        "doc_type": "LEAVE_CERT",
+        "pages": 1,
+        "uploaded_at": "2026-12-19",
+        "source_template": "SH-ONB-2025Q2-v1",
+        "readable": true
+      }
+    ]
+  }
+}

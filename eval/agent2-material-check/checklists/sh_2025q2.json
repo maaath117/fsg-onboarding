@@ -1,0 +1,16 @@
+{
+  "status": "ready",
+  "region": "上海",
+  "version_id": "SH-ONB-2025Q2-v1",
+  "effective_from": "2025-04-01",
+  "effective_to": "2025-06-30",
+  "source": "反例素材：上海已停用的旧清单，员工材料包里常见按这版表填的旧表格",
+  "items": [
+    { "item_id": "SH-01", "name": "身份证正反面", "doc_type": "ID_CARD", "required": true },
+    { "item_id": "SH-02", "name": "学历证书", "doc_type": "CERT_EDU", "required": true },
+    { "item_id": "SH-03", "name": "离职证明", "doc_type": "LEAVE_CERT", "required": true },
+    { "item_id": "SH-04", "name": "体检报告", "doc_type": "MED_EXAM", "required": true },
+    { "item_id": "SH-05", "name": "银行卡", "doc_type": "BANK_CARD", "required": true },
+    { "item_id": "SH-06", "name": "社保缴纳承诺书", "doc_type": "SH_SOCIAL_FORM", "required": true }
+  ]
+}

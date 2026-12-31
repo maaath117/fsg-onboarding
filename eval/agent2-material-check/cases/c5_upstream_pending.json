@@ -1,0 +1,23 @@
+{
+  "case_title": "上游清单版本停在「待区域确认」：整单停下，不出任何缺件结论",
+  "checklist": {
+    "status": "pending_region_confirm",
+    "reason": "苏州 2026Q4 清单 v4 尚未下发，该员工属上海→苏州边界调动",
+    "region": "苏州"
+  },
+  "pack": {
+    "employee_code": "E-5120",
+    "pack_id": "PKG-20261222-0044",
+    "region_declared": "苏州",
+    "items": [
+      {
+        "file_id": "F-001",
+        "doc_type": "ID_CARD",
+        "pages": 2,
+        "uploaded_at": "2026-12-20",
+        "source_template": "SZ-ONB-2026Q4-v3",
+        "readable": true
+      }
+    ]
+  }
+}

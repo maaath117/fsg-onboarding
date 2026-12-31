@@ -1,0 +1,19 @@
+{
+  "status": "ready",
+  "region": "苏州",
+  "version_id": "SZ-ONB-2026Q4-v3",
+  "effective_from": "2026-10-01",
+  "effective_to": "2026-12-31",
+  "source": "Agent1 地区清单匹配 输出样例（跨区域调入：上海 → 苏州）",
+  "items": [
+    { "item_id": "SZ-01", "name": "身份证正反面", "doc_type": "ID_CARD", "required": true, "note": "需在有效期内" },
+    { "item_id": "SZ-02", "name": "学历证书", "doc_type": "CERT_EDU", "required": true },
+    { "item_id": "SZ-03", "name": "学位证书", "doc_type": "CERT_DEGREE", "required": true },
+    { "item_id": "SZ-04", "name": "原单位离职证明", "doc_type": "LEAVE_CERT", "required": true, "note": "需注明离职日期并盖章" },
+    { "item_id": "SZ-05", "name": "入职体检报告", "doc_type": "MED_EXAM", "required": true, "note": "三个月内、二级以上医院" },
+    { "item_id": "SZ-06", "name": "本人银行卡正面", "doc_type": "BANK_CARD", "required": true },
+    { "item_id": "SZ-07", "name": "一寸免冠照", "doc_type": "PHOTO", "required": true },
+    { "item_id": "SZ-08", "name": "社保转移接续承诺书", "doc_type": "SZ_SOCIAL_FORM", "required": true, "note": "须使用苏州当期模板" },
+    { "item_id": "SZ-09", "name": "公积金转移说明", "doc_type": "FUND_NOTE", "required": false, "note": "非必交，可后补" }
+  ]
+}

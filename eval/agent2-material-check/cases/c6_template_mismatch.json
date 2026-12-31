@@ -1,0 +1,75 @@
+{
+  "case_title": "苏州员工拿上海旧表填的社保承诺书：模板版本对不上，标待核",
+  "checklist": "sz_2026q4",
+  "pack": {
+    "employee_code": "E-6011",
+    "pack_id": "PKG-20261222-0058",
+    "region_declared": "苏州",
+    "items": [
+      {
+        "file_id": "F-001",
+        "doc_type": "ID_CARD",
+        "pages": 2,
+        "uploaded_at": "2026-12-20",
+        "source_template": "SZ-ONB-2026Q4-v3",
+        "readable": true
+      },
+      {
+        "file_id": "F-002",
+        "doc_type": "CERT_EDU",
+        "pages": 1,
+        "uploaded_at": "2026-12-20",
+        "source_template": "SZ-ONB-2026Q4-v3",
+        "readable": true
+      },
+      {
+        "file_id": "F-003",
+        "doc_type": "CERT_DEGREE",
+        "pages": 1,
+        "uploaded_at": "2026-12-20",
+        "source_template": "SZ-ONB-2026Q4-v3",
+        "readable": true
+      },
+      {
+        "file_id": "F-004",
+        "doc_type": "MED_EXAM",
+        "pages": 3,
+        "uploaded_at": "2026-12-18",
+        "source_template": "SZ-ONB-2026Q4-v3",
+        "readable": true
+      },
+      {
+        "file_id": "F-005",
+        "doc_type": "BANK_CARD",
+        "pages": 1,
+        "uploaded_at": "2026-12-20",
+        "source_template": "SZ-ONB-2026Q4-v3",
+        "readable": true
+      },
+      {
+        "file_id": "F-006",
+        "doc_type": "PHOTO",
+        "pages": 1,
+        "uploaded_at": "2026-12-19",
+        "source_template": "SZ-ONB-2026Q4-v3",
+        "readable": true
+      },
+      {
+        "file_id": "F-406",
+        "doc_type": "LEAVE_CERT",
+        "pages": 1,
+        "uploaded_at": "2026-12-20",
+        "source_template": "SZ-ONB-2026Q4-v3",
+        "readable": true
+      },
+      {
+        "file_id": "F-407",
+        "doc_type": "SZ_SOCIAL_FORM",
+        "pages": 2,
+        "uploaded_at": "2026-12-20",
+        "source_template": "SH-ONB-2025Q2-v1",
+        "readable": true
+      }
+    ]
+  }
+}

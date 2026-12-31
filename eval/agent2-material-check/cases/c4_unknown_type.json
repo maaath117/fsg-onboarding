@@ -1,0 +1,67 @@
+{
+  "case_title": "包里混了一份词典外的材料（户口簿）：单列未识别，缺项标低置信",
+  "checklist": "sz_2026q4",
+  "pack": {
+    "employee_code": "E-4099",
+    "pack_id": "PKG-20261221-0031",
+    "region_declared": "苏州",
+    "items": [
+      {
+        "file_id": "F-001",
+        "doc_type": "ID_CARD",
+        "pages": 2,
+        "uploaded_at": "2026-12-20",
+        "source_template": "SZ-ONB-2026Q4-v3",
+        "readable": true
+      },
+      {
+        "file_id": "F-002",
+        "doc_type": "CERT_EDU",
+        "pages": 1,
+        "uploaded_at": "2026-12-20",
+        "source_template": "SZ-ONB-2026Q4-v3",
+        "readable": true
+      },
+      {
+        "file_id": "F-003",
+        "doc_type": "CERT_DEGREE",
+        "pages": 1,
+        "uploaded_at": "2026-12-20",
+        "source_template": "SZ-ONB-2026Q4-v3",
+        "readable": true
+      },
+      {
+        "file_id": "F-004",
+        "doc_type": "MED_EXAM",
+        "pages": 3,
+        "uploaded_at": "2026-12-18",
+        "source_template": "SZ-ONB-2026Q4-v3",
+        "readable": true
+      },
+      {
+        "file_id": "F-005",
+        "doc_type": "BANK_CARD",
+        "pages": 1,
+        "uploaded_at": "2026-12-20",
+        "source_template": "SZ-ONB-2026Q4-v3",
+        "readable": true
+      },
+      {
+        "file_id": "F-006",
+        "doc_type": "PHOTO",
+        "pages": 1,
+        "uploaded_at": "2026-12-19",
+        "source_template": "SZ-ONB-2026Q4-v3",
+        "readable": true
+      },
+      {
+        "file_id": "F-305",
+        "doc_type": "CERT_HUKOU",
+        "pages": 2,
+        "uploaded_at": "2026-12-21",
+        "source_template": "SZ-ONB-2026Q4-v3",
+        "readable": true
+      }
+    ]
+  }
+}
