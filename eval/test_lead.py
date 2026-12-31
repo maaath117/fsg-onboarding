@@ -60,7 +60,7 @@ def fresh_orchestrator(tmpdir: str, agents=None):
 
 
 class ContractValidatorTests(unittest.TestCase):
-    def test_all_four_contracts_have_six_fields(self):
+    def test_all_five_contracts_have_six_fields(self):
         for name in AGENT_ORDER:
             result = validate_contract(CONTRACTS[name])
             self.assertTrue(result["ok"], msg=f"{name} 契约不完整: {result['errors']}")
@@ -160,11 +160,11 @@ class OrchestratorTests(unittest.TestCase):
             skipped = [r for r in records if r["event"] == "short_circuit"]
             self.assertEqual(len(skipped), 1)
             self.assertEqual(skipped[0]["detail"]["skipped"],
-                             ["agent2_material_check", "agent3_change_impact", "agent4_notice_draft"])
+                             ["agent2_material_check", "agent3_change_impact", "agent4_notice_draft", "agent5_independent_review"])
             dispatched_agents = {r["agent"] for r in records if r["event"] == "dispatch"}
             self.assertEqual(dispatched_agents, {"agent1_region_match"})
 
-    def test_pending_when_remaining_members_not_implemented(self):
+    def test_pending_when_unreadable(self):
         with tempfile.TemporaryDirectory() as tmp:
             orch, audit = fresh_orchestrator(tmp)
             summary = orch.run(
@@ -177,11 +177,11 @@ class OrchestratorTests(unittest.TestCase):
             self.assertEqual(summary["effective_from"], "2026-03-01")
             self.assertEqual(summary["outcome"], OUTCOME_NOTICE_PENDING)
             self.assertIn("正在核实", summary["message"])
-            # Agent 3 已接入成员 B 的实现（ok）；成员 A / 成员 C 仍是占位
+            # Agent 3 已接入成员 B 的实现（ok）；材料未决，草稿同步降级
             self.assertEqual(summary["agent_results"]["agent3_change_impact"]["status"], STATUS_OK)
             self.assertEqual(
                 set(summary["unresolved_agents"]),
-                {"agent2_material_check", "agent4_notice_draft"},
+                {"agent2_material_check", "agent4_notice_draft", "agent5_independent_review"},
             )
             # 兜底的「正在核实」话术，不含任何缺项清单
             self.assertEqual(summary["notice"]["title"], "正在核实")
@@ -213,7 +213,7 @@ class OrchestratorTests(unittest.TestCase):
             self.assertIn("agent3_change_impact", summary["agent_results"])
             self.assertEqual(summary["outcome"], OUTCOME_NOTICE_PENDING)
 
-    def test_notice_ready_when_all_four_ok(self):
+    def test_false_ok_with_incomplete_draft_is_blocked(self):
         notice = {"title": "入职材料补件告知单（草稿）", "version": "SZ-2026.1", "effective_from": "2026-03-01",
                   "items": [{"item_id": "PHOTO", "name": "一寸证件照", "action": "补 3 张", "basis_version": "SZ-2026.1"}],
                   "disclaimer": "本告知为草稿，须服务顾问确认后发出"}
@@ -235,16 +235,15 @@ class OrchestratorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             orch, audit = fresh_orchestrator(tmp, agents=agents)
             summary = orch.run(EMPLOYEES["E1001"], checklists=CHECKLISTS)
-            self.assertEqual(summary["outcome"], OUTCOME_NOTICE_READY)
-            self.assertEqual(summary["missing_item_ids"], ["PHOTO", "BANK_CARD"])
-            self.assertEqual(summary["notice"], notice)
-            self.assertEqual(summary["unresolved_agents"], [])
-
+            self.assertEqual(summary["outcome"], OUTCOME_NOTICE_PENDING)
+            self.assertEqual(summary["missing_item_ids"], [])
+            self.assertNotIn("items", summary["notice"])
+            self.assertIn("agent4_notice_draft", summary["unresolved_agents"])
             run_end = [r for r in audit.read_all() if r["event"] == "run_end"][-1]
-            self.assertEqual(run_end["missing_item_ids"], ["PHOTO", "BANK_CARD"])
+            self.assertEqual(run_end["missing_item_ids"], [])
             self.assertEqual(run_end["checklist_version"], "SZ-2026.1")
             self.assertEqual(run_end["effective_from"], "2026-03-01")
-            self.assertEqual(run_end["status"], OUTCOME_NOTICE_READY)
+            self.assertEqual(run_end["status"], OUTCOME_NOTICE_PENDING)
 
     def test_invalid_contract_blocks_dispatch(self):
         broken = {name: dict(c) for name, c in CONTRACTS.items()}

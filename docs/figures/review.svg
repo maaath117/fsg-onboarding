@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="580" viewBox="0 0 1200 580" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" xml:lang="zh-CN" role="img" aria-labelledby="title desc">
+<title id="title">条目和正文一起漏写，如何发现？</title>
+<desc id="desc">E1007 同时从条目与正文中删去银行卡。按原始证据复算仍应补两项，独立复核暂停出稿。</desc>
+<defs>
+<marker id="go" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0 0L16 8L0 16Z" fill="#147966"/></marker>
+<marker id="pause" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0 0L16 8L0 16Z" fill="#993812"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="580" rx="22" fill="#fcf8ef" stroke="none" stroke-width="2"/>
+<rect x="42" y="34" width="58" height="46" rx="9" fill="#d25118" stroke="none" stroke-width="2"/>
+<text x="71" y="66" font-size="26" font-weight="700" text-anchor="middle" fill="#ffffff" letter-spacing="0">02</text>
+<text x="118" y="69" font-size="36" font-weight="700" text-anchor="start" fill="#073f37" letter-spacing="0">条目和正文一起漏写，如何发现？</text>
+<text x="1158" y="64" font-size="22" font-weight="600" text-anchor="end" fill="#066858" letter-spacing="1">复核原理  /  E1007</text>
+<path d="M42 106H1158" fill="none" stroke="#b1ccc1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="59" y="146" width="514" height="253" rx="16" fill="#e8e7d9" stroke="none" stroke-width="2"/>
+<rect x="52" y="138" width="514" height="253" rx="16" fill="#ffffff" stroke="#b1ccc1" stroke-width="2"/>
+<g transform="translate(96 181) scale(1)">
+<path d="M-15 -20H5L15 -10V20H-15ZM5 -20V-10H15M-8 -3H7M-8 5H7M-8 13H1" fill="none" stroke="#066858" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="136" y="190" font-size="30" font-weight="700" text-anchor="start" fill="#073f37" letter-spacing="0">候选草稿</text>
+<text x="534" y="191" font-size="30" font-weight="700" text-anchor="end" fill="#073f37" letter-spacing="0">1 项</text>
+<text x="82" y="232" font-size="22" font-weight="500" text-anchor="start" fill="#385d56" letter-spacing="0">故障注入后重新生成正文</text>
+<path d="M82 252h454" fill="none" stroke="#b1ccc1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="98" cy="288" r="14" fill="#daf0e6"/>
+<g transform="translate(98 288) scale(0.45)">
+<path d="M-19 0L-5 13L19 -13" fill="none" stroke="#066858" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="128" y="296" font-size="25" font-weight="600" text-anchor="start" fill="#073f37" letter-spacing="0">居住证或租房合同</text>
+<rect x="79" y="320" width="460" height="53" rx="8" fill="#fff4ea" stroke="none" stroke-width="2"/>
+<path d="M99 348h418" fill="none" stroke="#d25118" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 8"/>
+<rect x="217" y="324" width="182" height="44" rx="0" fill="#fff4ea" stroke="none" stroke-width="2"/>
+<text x="308" y="355" font-size="23" font-weight="600" text-anchor="middle" fill="#993812" letter-spacing="0">漏掉一项</text>
+<rect x="641" y="146" width="514" height="253" rx="16" fill="#e8e7d9" stroke="none" stroke-width="2"/>
+<rect x="634" y="138" width="514" height="253" rx="16" fill="#ffffff" stroke="#b1ccc1" stroke-width="2"/>
+<g transform="translate(678 181) scale(1)">
+<path d="M-19 -4A15 15 0 1 1 11 -4A15 15 0 1 1 -19 -4M7 7L19 19M-11 -4L-6 1L3 -9" fill="none" stroke="#066858" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="718" y="190" font-size="30" font-weight="700" text-anchor="start" fill="#073f37" letter-spacing="0">独立复算</text>
+<text x="1116" y="191" font-size="30" font-weight="700" text-anchor="end" fill="#073f37" letter-spacing="0">2 项</text>
+<text x="664" y="232" font-size="22" font-weight="500" text-anchor="start" fill="#385d56" letter-spacing="0">苏州清单与已核实的提交记录</text>
+<path d="M664 252h454" fill="none" stroke="#b1ccc1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="680" cy="288" r="14" fill="#daf0e6"/>
+<g transform="translate(680 288) scale(0.45)">
+<path d="M-19 0L-5 13L19 -13" fill="none" stroke="#066858" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="710" y="296" font-size="25" font-weight="600" text-anchor="start" fill="#073f37" letter-spacing="0">居住证或租房合同</text>
+<rect x="661" y="320" width="460" height="53" rx="8" fill="#daf0e6" stroke="none" stroke-width="2"/>
+<g transform="translate(680 346) scale(0.45)">
+<path d="M-19 0L-5 13L19 -13" fill="none" stroke="#066858" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="710" y="355" font-size="24" font-weight="600" text-anchor="start" fill="#073f37" letter-spacing="0">苏州本地开户储蓄卡复印件</text>
+<circle cx="600" cy="268" r="27" fill="#073f37"/>
+<path d="M587 262H613M587 274H613M609 253L591 283" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M309 394V445" fill="none" stroke="#147966" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#go)"/>
+<path d="M891 394V445" fill="none" stroke="#147966" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#go)"/>
+<rect x="52" y="448" width="1096" height="94" rx="16" fill="#073f37" stroke="none" stroke-width="2"/>
+<circle cx="101" cy="495" r="25" fill="#ffe6cf"/>
+<g transform="translate(101 495) scale(0.8)">
+<path d="M-7 -11V11M7 -11V11" fill="none" stroke="#993812" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="146" y="505" font-size="29" font-weight="700" text-anchor="start" fill="#ffffff" letter-spacing="0">暂停出稿</text>
+<text x="305" y="504" font-size="24" font-weight="500" text-anchor="start" fill="#e2f1e8" letter-spacing="0">缺少 BANK_CARD，保留内部规则码</text>
+<text x="1116" y="504" font-size="25" font-weight="700" text-anchor="end" fill="#ffca98" letter-spacing="0">omitted_request</text>
+</svg>

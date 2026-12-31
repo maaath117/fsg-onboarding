@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>一次告知 · 跨区域材料核对</title><style>/*STYLE*/</style></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><path d="M3 9 18 2l15 7-15 7Z" fill="#bfedcc"/><path d="m3 16 15 7 15-7M3 23l15 7 15-7" fill="none" stroke="#bfedcc" stroke-width="4" stroke-linejoin="round"/></svg>一次告知<span>跨区域入职材料核对</span></div><div class="headtools"><span><span class="wide">教学演练 · </span>合成数据</span><button id="help">演示指南</button></div></header>
+<div class="layout">
+<aside id="inbox"><div class="between"><h2>核对队列</h2><small id="total"></small></div>
+<div class="search"><input type="search" id="query" aria-label="按员工代号或地区搜索" placeholder="搜索员工代号或地区"></div>
+<select id="filter" aria-label="按处理状态筛选"><option value="">全部状态</option><option>待复核</option><option>待确认</option><option>有草稿</option><option>已齐备</option></select>
+<div id="queue"></div></aside>
+<main><div class="mobile"><label for="casePick">切换案例</label><select id="casePick"></select></div>
+<div id="title"></div>
+<div class="workspace"><section><nav id="tabs" aria-label="核对视图"></nav><div id="content"></div></section>
+<div id="right"></div></div>
+<footer>仅核对材料元数据与清单版本。演练不发送通知，不办理入职。<span>离线回放 · 操作仅在本页保留</span></footer>
+</main></div>
+<dialog aria-labelledby="heading"><div class="between"><h2 id="heading"></h2><button id="close" aria-label="关闭"></button></div><div id="detail"></div></dialog>
+<div id="live" role="status"></div>
+<script type="application/json" id="snapshot">/*DATA*/</script><script>/*APP*/</script></body></html>

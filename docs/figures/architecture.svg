@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="606" viewBox="0 0 1200 606" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" xml:lang="zh-CN" role="img" aria-labelledby="title desc">
+<title id="title">同一套规则，三种运行方式</title>
+<desc id="desc">合成数据由 Python 编排器处理。命令行实时执行，离线网页回放预计算状态，导出的回执可在 Python 中重新核验。</desc>
+<defs>
+<marker id="go" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0 0L16 8L0 16Z" fill="#147966"/></marker>
+<marker id="pause" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0 0L16 8L0 16Z" fill="#993812"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="606" rx="22" fill="#fcf8ef" stroke="none" stroke-width="2"/>
+<rect x="42" y="34" width="58" height="46" rx="9" fill="#d25118" stroke="none" stroke-width="2"/>
+<text x="71" y="66" font-size="26" font-weight="700" text-anchor="middle" fill="#ffffff" letter-spacing="0">03</text>
+<text x="118" y="69" font-size="36" font-weight="700" text-anchor="start" fill="#073f37" letter-spacing="0">同一套规则，三种运行方式</text>
+<text x="1158" y="64" font-size="22" font-weight="600" text-anchor="end" fill="#066858" letter-spacing="1">系统架构  /  本地运行</text>
+<path d="M42 106H1158" fill="none" stroke="#b1ccc1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="42" y="139" width="258" height="420" rx="17" fill="#073f37" stroke="none" stroke-width="2"/>
+<g transform="translate(91 192) scale(1.18)">
+<path d="M-18 -12A18 7 0 1 0 18 -12A18 7 0 1 0 -18 -12V12A18 7 0 0 0 18 12V-12M-18 0A18 7 0 0 0 18 0" fill="none" stroke="#a2e8ca" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="72" y="264" font-size="32" font-weight="700" text-anchor="start" fill="#ffffff" letter-spacing="0">合成数据</text>
+<text x="72" y="303" font-size="21" font-weight="600" text-anchor="start" fill="#a2e8ca" letter-spacing="0">data/  ·  JSON</text>
+<path d="M72 333H268" fill="none" stroke="#508576" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="79" cy="375" r="4" fill="#ffae72"/>
+<text x="98" y="383" font-size="23" font-weight="500" text-anchor="start" fill="#ffffff" letter-spacing="0">员工与入职日期</text>
+<circle cx="79" cy="421" r="4" fill="#ffae72"/>
+<text x="98" y="429" font-size="23" font-weight="500" text-anchor="start" fill="#ffffff" letter-spacing="0">地区清单版本</text>
+<circle cx="79" cy="467" r="4" fill="#ffae72"/>
+<text x="98" y="475" font-size="23" font-weight="500" text-anchor="start" fill="#ffffff" letter-spacing="0">材料元数据</text>
+<circle cx="79" cy="513" r="4" fill="#ffae72"/>
+<text x="98" y="521" font-size="23" font-weight="500" text-anchor="start" fill="#ffffff" letter-spacing="0">调动记录</text>
+<path d="M300 347H356" fill="none" stroke="#147966" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#go)"/>
+<rect x="359" y="139" width="348" height="420" rx="17" fill="#ffffff" stroke="#b1ccc1" stroke-width="2"/>
+<g transform="translate(403 186) scale(1)">
+<path d="M-11 -10L-21 0L-11 10M11 -10L21 0L11 10M5 -18L-5 18" fill="none" stroke="#066858" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="445" y="196" font-size="29" font-weight="700" text-anchor="start" fill="#073f37" letter-spacing="0">Python 编排器</text>
+<path d="M386 223H680" fill="none" stroke="#b1ccc1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+<text x="386" y="264" font-size="25" font-weight="700" text-anchor="start" fill="#066858" letter-spacing="0">委托契约</text>
+<text x="386" y="301" font-size="20" font-weight="500" text-anchor="start" fill="#385d56" letter-spacing="0">检查输入、权限与失败行为</text>
+<path d="M386 328H680" fill="none" stroke="#b1ccc1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+<text x="386" y="369" font-size="25" font-weight="700" text-anchor="start" fill="#066858" letter-spacing="0">5 个规则型 Agent</text>
+<text x="386" y="406" font-size="20" font-weight="500" text-anchor="start" fill="#385d56" letter-spacing="0">选版、核对、比对、出稿、复核</text>
+<path d="M386 433H680" fill="none" stroke="#b1ccc1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+<text x="386" y="474" font-size="25" font-weight="700" text-anchor="start" fill="#066858" letter-spacing="0">审计日志</text>
+<text x="386" y="511" font-size="20" font-weight="500" text-anchor="start" fill="#385d56" letter-spacing="0">记录派发、结果与放行依据</text>
+<rect x="775" y="139" width="383" height="120" rx="15" fill="#ffffff" stroke="#b1ccc1" stroke-width="2"/>
+<g transform="translate(816 183) scale(0.9)">
+<path d="M-19 -17H13V9M-19 -17V12Q-19 18 -13 18H14Q20 18 20 9H-7Q-7 18 -13 18M-11 -8H5M-11 0H2" fill="none" stroke="#066858" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="856" y="192" font-size="27" font-weight="700" text-anchor="start" fill="#073f37" letter-spacing="0">命令行执行</text>
+<text x="798" y="233" font-size="22" font-weight="500" text-anchor="start" fill="#385d56" letter-spacing="0">运行案例，写入审计日志</text>
+<rect x="775" y="289" width="383" height="120" rx="15" fill="#daf0e6" stroke="#b1ccc1" stroke-width="2"/>
+<g transform="translate(816 333) scale(0.9)">
+<path d="M-21 -16H21V16H-21ZM-21 -6H21M-15 -11H-14M-8 -11H-7M-13 1H-4V10H-13ZM3 1H14M3 9H11" fill="none" stroke="#066858" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="856" y="342" font-size="27" font-weight="700" text-anchor="start" fill="#073f37" letter-spacing="0">离线工作台</text>
+<text x="798" y="383" font-size="22" font-weight="500" text-anchor="start" fill="#385d56" letter-spacing="0">预计算状态，单文件回放</text>
+<rect x="775" y="439" width="383" height="120" rx="15" fill="#ffffff" stroke="#b1ccc1" stroke-width="2"/>
+<g transform="translate(816 483) scale(0.9)">
+<path d="M-19 -4A15 15 0 1 1 11 -4A15 15 0 1 1 -19 -4M7 7L19 19M-11 -4L-6 1L3 -9" fill="none" stroke="#066858" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="856" y="492" font-size="27" font-weight="700" text-anchor="start" fill="#073f37" letter-spacing="0">回执重算</text>
+<text x="798" y="533" font-size="22" font-weight="500" text-anchor="start" fill="#385d56" letter-spacing="0">重跑五路，核对快照与结果</text>
+<path d="M707 349H741V199H772" fill="none" stroke="#147966" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#go)"/>
+<path d="M741 349H772" fill="none" stroke="#147966" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#go)"/>
+<path d="M741 349V499H772" fill="none" stroke="#147966" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#go)"/>
+<circle cx="741" cy="349" r="6" fill="#147966"/>
+</svg>

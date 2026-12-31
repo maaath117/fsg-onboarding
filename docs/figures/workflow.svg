@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="614" viewBox="0 0 1200 614" font-family="Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" xml:lang="zh-CN" role="img" aria-labelledby="title desc">
+<title id="title">从锁定清单到顾问预览</title>
+<desc id="desc">版本未锁定时直接转人工。锁定后材料核对与调动比对并行，草稿须经独立复核。</desc>
+<defs>
+<marker id="go" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0 0L16 8L0 16Z" fill="#147966"/></marker>
+<marker id="pause" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0 0L16 8L0 16Z" fill="#993812"/></marker>
+</defs>
+<rect x="0" y="0" width="1200" height="614" rx="22" fill="#fcf8ef" stroke="none" stroke-width="2"/>
+<rect x="42" y="34" width="58" height="46" rx="9" fill="#d25118" stroke="none" stroke-width="2"/>
+<text x="71" y="66" font-size="26" font-weight="700" text-anchor="middle" fill="#ffffff" letter-spacing="0">01</text>
+<text x="118" y="69" font-size="36" font-weight="700" text-anchor="start" fill="#073f37" letter-spacing="0">从锁定清单到顾问预览</text>
+<text x="1158" y="64" font-size="22" font-weight="600" text-anchor="end" fill="#066858" letter-spacing="1">业务流程  /  5 个 Agent</text>
+<path d="M42 106H1158" fill="none" stroke="#b1ccc1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="42" y="220" width="238" height="128" rx="16" fill="#ffffff" stroke="#b1ccc1" stroke-width="2"/>
+<g transform="translate(78 255) scale(0.84)">
+<path d="M0 21Q-15 4 -15 -5A15 15 0 1 1 15 -5Q15 4 0 21Z" fill="none" stroke="#066858" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M-5 -5A5 5 0 1 1 5 -5A5 5 0 1 1 -5 -5" fill="none" stroke="#066858" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="110" y="262" font-size="20" font-weight="700" text-anchor="start" fill="#066858" letter-spacing="1.6">AGENT  1</text>
+<text x="161" y="299" font-size="27" font-weight="700" text-anchor="middle" fill="#073f37" letter-spacing="0">锁定地区版本</text>
+<text x="161" y="330" font-size="20" font-weight="500" text-anchor="middle" fill="#385d56" letter-spacing="0">服务地区与入职日</text>
+<rect x="341" y="136" width="238" height="128" rx="16" fill="#ffffff" stroke="#b1ccc1" stroke-width="2"/>
+<g transform="translate(377 171) scale(0.84)">
+<path d="M-8 -16H-16V19H16V-16H8M-7 -20H7V-12H-7Z" fill="none" stroke="#066858" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M-10 -3L-7 0L-3 -5M2 -2H10M-10 8L-7 11L-3 6M2 9H10" fill="none" stroke="#066858" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="409" y="178" font-size="20" font-weight="700" text-anchor="start" fill="#066858" letter-spacing="1.6">AGENT  2</text>
+<text x="460" y="215" font-size="27" font-weight="700" text-anchor="middle" fill="#073f37" letter-spacing="0">核对材料</text>
+<text x="460" y="246" font-size="20" font-weight="500" text-anchor="middle" fill="#385d56" letter-spacing="0">有、缺、待核</text>
+<rect x="341" y="302" width="238" height="128" rx="16" fill="#ffffff" stroke="#b1ccc1" stroke-width="2"/>
+<g transform="translate(377 337) scale(0.84)">
+<path d="M-18 -8H18L9 -17M18 8H-18L-9 17" fill="none" stroke="#066858" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="409" y="344" font-size="20" font-weight="700" text-anchor="start" fill="#066858" letter-spacing="1.6">AGENT  3</text>
+<text x="460" y="381" font-size="27" font-weight="700" text-anchor="middle" fill="#073f37" letter-spacing="0">比对调动</text>
+<text x="460" y="412" font-size="20" font-weight="500" text-anchor="middle" fill="#385d56" letter-spacing="0">新增、取消、变更</text>
+<rect x="640" y="220" width="238" height="128" rx="16" fill="#ffffff" stroke="#b1ccc1" stroke-width="2"/>
+<g transform="translate(676 255) scale(0.84)">
+<path d="M-15 -20H5L15 -10V20H-15ZM5 -20V-10H15M-8 -3H7M-8 5H7M-8 13H1" fill="none" stroke="#066858" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="708" y="262" font-size="20" font-weight="700" text-anchor="start" fill="#066858" letter-spacing="1.6">AGENT  4</text>
+<text x="759" y="299" font-size="27" font-weight="700" text-anchor="middle" fill="#073f37" letter-spacing="0">生成候选草稿</text>
+<text x="759" y="330" font-size="20" font-weight="500" text-anchor="middle" fill="#385d56" letter-spacing="0">按清单顺序列缺项</text>
+<rect x="920" y="220" width="238" height="128" rx="16" fill="#ffffff" stroke="#b1ccc1" stroke-width="2"/>
+<g transform="translate(956 255) scale(0.84)">
+<path d="M-19 -4A15 15 0 1 1 11 -4A15 15 0 1 1 -19 -4M7 7L19 19M-11 -4L-6 1L3 -9" fill="none" stroke="#066858" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="988" y="262" font-size="20" font-weight="700" text-anchor="start" fill="#066858" letter-spacing="1.6">AGENT  5</text>
+<text x="1039" y="299" font-size="27" font-weight="700" text-anchor="middle" fill="#073f37" letter-spacing="0">独立复核</text>
+<text x="1039" y="330" font-size="20" font-weight="500" text-anchor="middle" fill="#385d56" letter-spacing="0">重算差额与依据</text>
+<path d="M280 284H310V200H338" fill="none" stroke="#147966" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#go)"/>
+<path d="M310 284V366H338" fill="none" stroke="#147966" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#go)"/>
+<path d="M579 200H609V284H637" fill="none" stroke="#147966" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#go)"/>
+<path d="M579 366H609V284" fill="none" stroke="#147966" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M878 284H917" fill="none" stroke="#147966" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#go)"/>
+<circle cx="310" cy="284" r="6" fill="#147966"/>
+<circle cx="609" cy="284" r="6" fill="#147966"/>
+<path d="M161 348V479" fill="none" stroke="#993812" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 8" marker-end="url(#pause)"/>
+<path d="M1039 348V479" fill="none" stroke="#147966" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#go)"/>
+<path d="M973 348V385Q973 400 958 400H774Q759 400 759 415V479" fill="none" stroke="#993812" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 8" marker-end="url(#pause)"/>
+<rect x="83" y="423" width="156" height="36" rx="0" fill="#fcf8ef" stroke="none" stroke-width="2"/>
+<text x="161" y="449" font-size="21" font-weight="600" text-anchor="middle" fill="#993812" letter-spacing="0">无法锁定</text>
+<rect x="681" y="423" width="156" height="36" rx="0" fill="#fcf8ef" stroke="none" stroke-width="2"/>
+<text x="759" y="449" font-size="21" font-weight="600" text-anchor="middle" fill="#993812" letter-spacing="0">未决或不一致</text>
+<rect x="961" y="423" width="156" height="36" rx="0" fill="#fcf8ef" stroke="none" stroke-width="2"/>
+<text x="1039" y="449" font-size="21" font-weight="600" text-anchor="middle" fill="#066858" letter-spacing="0">全部通过</text>
+<rect x="42" y="482" width="238" height="84" rx="14" fill="#ffe6cf" stroke="none" stroke-width="2"/>
+<g transform="translate(86 524) scale(0.8)">
+<path d="M-7 -11V11M7 -11V11" fill="none" stroke="#993812" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="184" y="534" font-size="27" font-weight="700" text-anchor="middle" fill="#993812" letter-spacing="0">待区域确认</text>
+<rect x="640" y="482" width="238" height="84" rx="14" fill="#ffe6cf" stroke="none" stroke-width="2"/>
+<g transform="translate(684 524) scale(0.8)">
+<path d="M-7 -11V11M7 -11V11" fill="none" stroke="#993812" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="782" y="534" font-size="27" font-weight="700" text-anchor="middle" fill="#993812" letter-spacing="0">正在核实</text>
+<rect x="920" y="482" width="238" height="84" rx="14" fill="#073f37" stroke="none" stroke-width="2"/>
+<g transform="translate(964 524) scale(0.8)">
+<path d="M-19 0L-5 13L19 -13" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="1062" y="534" font-size="27" font-weight="700" text-anchor="middle" fill="#ffffff" letter-spacing="0">顾问预览</text>
+<text x="344" y="514" font-size="23" font-weight="600" text-anchor="start" fill="#073f37" letter-spacing="0">待核材料由顾问核数</text>
+<text x="344" y="550" font-size="22" font-weight="500" text-anchor="start" fill="#385d56" letter-spacing="0">再按有效数量重算</text>
+</svg>

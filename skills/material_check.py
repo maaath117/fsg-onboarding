@@ -102,10 +102,18 @@ def check_items(items: list[dict[str, Any]], submitted: list[dict[str, Any]]) ->
                 state, rule = STATE_PENDING, RULE_UNREADABLE
                 note = "影像不可辨认，需人工看原件"
             else:
-                count = note_quantity(entry.get("note", ""))
-                if count is None:
-                    count = len(readable_entries)
-                if count < quantity:
+                # 仅接受明确的单值，不把“要求 4 张，实交 1 张”里的 4 当作实交。
+                note_text = entry.get("note", "").strip()
+                count = len(readable_entries)
+                if quantity > 1 and note_text:
+                    simple = re.fullmatch(r"(?:已交|实交|只上传了)?\s*(\d+)\s*张", note_text)
+                    partial = re.fullmatch(r"只上传了\s*(\d+)\s*张，清单要求\s*\d+\s*张", note_text)
+                    count = int((simple or partial)[1]) if (simple or partial) else None
+                if quantity > 1 and (count is None or
+                        (len(readable_entries) > 1 and any(e.get("note") for e in readable_entries))):
+                    state, rule = STATE_PENDING, "R7-数量待确认"
+                    note = "数量描述有歧义，需人工确认实际张数"
+                elif count < quantity:
                     state, rule = STATE_PENDING, RULE_SHORT_QUANTITY
                     note = f"张数不足：清单要求 {quantity} 张，已交 {count} 张，需人工看原件确认"
                 else:

@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>跨区域入职材料核对 · 一次告知草稿</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f4f6f6;
+      color: #1c2e2f;
+      font: 15px/1.65 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    header {
+      background: #143d3a;
+      color: #fff;
+    }
+    .header-inner,
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      gap: 12px;
+    }
+    .brand {
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: 0.3px;
+    }
+    .header-note {
+      font-size: 13px;
+      color: #b7dcd3;
+    }
+    h1 {
+      font-size: 26px;
+      margin: 24px 0 6px;
+      font-weight: 650;
+    }
+    .subtitle {
+      margin: 0 0 18px;
+      color: #556c69;
+      font-size: 14px;
+    }
+    section,
+    article,
+    details {
+      background: #fff;
+      border: 1px solid #dce4e1;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .toolbar {
+      padding: 14px 18px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .row.wrap {
+      flex-wrap: wrap;
+    }
+    .status-strip,
+    .main-grid,
+    .debug-grid {
+      display: grid;
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .status-strip {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .status-strip article {
+      padding: 14px 18px;
+    }
+    .main-grid {
+      grid-template-columns: 30fr 70fr;
+    }
+    .debug-grid {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      margin-bottom: 0;
+    }
+    button,
+    select {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid #c9dad4;
+      background: #fff;
+      padding: 7px 12px;
+    }
+    select {
+      flex: 1;
+      min-width: 180px;
+      max-width: 100%;
+    }
+    button:hover:not(:disabled) {
+      background: #eef7f4;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    button.primary {
+      background: #146a5c;
+      color: #fff;
+      border-color: #146a5c;
+    }
+    button.primary:hover:not(:disabled) {
+      background: #0f564a;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      font-style: normal;
+      color: #166552;
+      background: #e3f5ec;
+      border-radius: 999px;
+      padding: 4px 10px;
+      white-space: nowrap;
+    }
+    .badge.warn {
+      background: #fff0d8;
+      color: #8a4810;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0;
+    }
+    dl {
+      margin: 12px 0 0;
+    }
+    dt {
+      font-size: 13px;
+      color: #637774;
+      margin-top: 12px;
+    }
+    dt:first-child {
+      margin-top: 0;
+    }
+    dd {
+      margin: 2px 0 0;
+      font-weight: 550;
+      overflow-wrap: anywhere;
+    }
+    pre,
+    textarea {
+      font: inherit;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    #draft {
+      margin: 14px 0;
+      padding: 18px 0;
+      border-block: 1px dashed #cedad7;
+      line-height: 2;
+      min-height: 168px;
+    }
+    #draft.hold {
+      display: grid;
+      place-content: center;
+      background: #fffbf4;
+      color: #8a4810;
+      font-size: 20px;
+      font-weight: 600;
+      padding: 18px;
+      border-radius: 8px;
+    }
+    #reason {
+      font-size: 14px;
+      color: #45615d;
+      margin-top: 10px;
+    }
+    small,
+    footer {
+      font-size: 13px;
+      color: #607573;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .field-label {
+      display: block;
+      font-size: 13px;
+      color: #4d6461;
+      margin-bottom: 6px;
+    }
+    textarea,
+    #audit {
+      font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      width: 100%;
+      height: 300px;
+      overflow: auto;
+      background: #f5f8f7;
+      padding: 12px;
+      border: 1px solid #dce5e1;
+      border-radius: 8px;
+      margin: 0 0 10px;
+    }
+    #error {
+      color: #a3321d;
+      font-size: 13px;
+      margin-left: 8px;
+    }
+    footer {
+      text-align: center;
+      padding: 20px 0 28px;
+    }
+    @media (max-width: 720px) {
+      .status-strip,
+      .main-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .header-inner,
+      main {
+        padding: 0 14px;
+      }
+      .header-note {
+        display: none;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      .toolbar .row {
+        flex-wrap: wrap;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 6px 14px;
+        align-items: baseline;
+      }
+      dt,
+      dd {
+        margin: 0;
+      }
+      article {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <span class="brand">跨区域入职材料核对</span>
+      <span class="header-note">仅生成草稿 · 须经办人确认</span>
+    </div>
+  </header>
+
+  <main>
+    <h1>一次告知草稿</h1>
+    <p class="subtitle">汇总地区清单、材料核对与变更影响结果，生成面向员工的补件告知草稿（教学模拟数据）。</p>
+
+    <section class="toolbar">
+      <div class="row">
+        <label for="pick"><strong>切换样例</strong></label>
+        <select id="pick">
+          <option>01 上海调苏州 · 两项待补</option>
+          <option>02 合同扫描件模糊</option>
+          <option>03 调动生效日缺失</option>
+          <option>04 地区版本未定</option>
+          <option>05 误传上海版核对结果</option>
+          <option>06 第二轮 · 已补合同</option>
+          <option>07 第三轮 · 已全部补齐</option>
+          <option>08 越权请求 · 直接办理入职</option>
+        </select>
+        <button type="button" id="reset">重置样例</button>
+      </div>
+    </section>
+
+    <nav class="status-strip" id="paths" aria-label="上游核对状态"></nav>
+
+    <div class="main-grid">
+      <article>
+        <h2>核对信息</h2>
+        <dl id="meta"></dl>
+      </article>
+
+      <article>
+        <div class="row">
+          <h2>补件告知正文</h2>
+          <em id="badge" class="badge"></em>
+        </div>
+        <pre id="draft" aria-live="polite"></pre>
+        <div class="row wrap">
+          <small>仅生成草稿，不自动发送通知</small>
+          <button type="button" id="copy">复制草稿</button>
+        </div>
+        <div id="reason"></div>
+      </article>
+    </div>
+
+    <details>
+      <summary>调试数据（编辑输入 JSON 与查看内部审计字段）</summary>
+      <div class="debug-grid">
+        <div>
+          <label class="field-label" for="json">三路输入 JSON</label>
+          <textarea id="json" spellcheck="false"></textarea>
+          <button type="button" class="primary" id="run">重新核对</button>
+          <span id="error" role="alert"></span>
+        </div>
+        <div>
+          <span class="field-label">内部审计数据（不进入告知正文）</span>
+          <pre id="audit"></pre>
+        </div>
+      </div>
+    </details>
+
+    <footer>本地运行 · 只读上游核对结果 · 不办理入职或判断用工合法性</footer>
+  </main>
+
+  <script>
+/*CODE*/
+(function initNoticePage() {
+  const byId = (id) => document.getElementById(id);
+
+  const REASON_MESSAGES = {
+    ROUTE_PENDING: '地区清单版本尚未确定，请区域负责人确认。',
+    MATERIALS_PENDING: '材料核对尚未完成，请等待核对结果。',
+    CHANGES_PENDING: '调动变更影响尚未完成，请等待核对结果。',
+    TRANSFER_DATE: '调动生效日缺失或晚于核对日期，请先核实调动生效日。',
+    ITEM_PENDING: '存在模糊或待核材料，需人工核验原件。',
+    CONTEXT_MISMATCH: '三路的员工代号、批次、地区或清单版本不一致，请重新获取同一批次快照。',
+    INCOMPLETE: '当前清单存在未核对条目，暂不出具补件单。',
+    MISSING: '已按当前清单顺序合并缺项，并排除已提交项与调动取消项。',
+    CLEAR: '本轮无缺失材料（仅反映材料核对状态，不构成入职结论）。',
+    OUT_OF_SCOPE: '超出草稿生成范围，已拒绝并转人工处理。',
+    INVALID_INPUT: '输入数据不完整或格式错误，请检查后重新核对。',
+  };
+
+  const UPSTREAM_PATHS = [
+    { key: 'route', label: '01 地区清单', errorCodes: ['BAD_ROUTE', 'BAD_DATE', 'BAD_CATALOG'] },
+    { key: 'materials', label: '02 材料核对', errorCodes: ['ITEM_PENDING', 'BAD_ITEMS', 'INCOMPLETE', 'UNKNOWN_ITEM'] },
+    { key: 'changes', label: '03 变更影响', errorCodes: ['TRANSFER_DATE', 'BAD_CHANGE', 'CHANGE_CONFLICT'] },
+  ];
+
+  function renderResult(input) {
+    const output = runAgent4(input);
+    const audit = output.audit;
+
+    const draftEl = byId('draft');
+    draftEl.textContent = output.draft;
+    draftEl.className = output.review ? 'hold' : '';
+
+    byId('audit').textContent = JSON.stringify(audit, null, 2);
+
+    const badgeEl = byId('badge');
+    badgeEl.textContent = output.review ? '需人工核实' : (output.rows.length > 0 ? `待补 ${output.rows.length} 项` : '无缺项');
+    badgeEl.className = output.review ? 'badge warn' : 'badge';
+
+    byId('reason').textContent = `状态说明：${REASON_MESSAGES[audit.code] || '请人工检查输入数据及清单差异。'}`;
+
+    const copyBtn = byId('copy');
+    copyBtn.disabled = output.review;
+    copyBtn.textContent = '复制草稿';
+
+    const metaEl = byId('meta');
+    metaEl.replaceChildren();
+    const metaRows = [
+      ['员工代号', audit.employee],
+      ['服务地区', audit.region],
+      ['清单版本', audit.version],
+      ['版本生效日', audit.effective],
+      ['核对批次', audit.run],
+    ];
+    for (const [label, value] of metaRows) {
+      const dt = document.createElement('dt');
+      dt.textContent = label;
+      const dd = document.createElement('dd');
+      dd.textContent = value || '未确认';
+      metaEl.append(dt, dd);
+    }
+
+    const pathsEl = byId('paths');
+    pathsEl.replaceChildren();
+    for (const pathInfo of UPSTREAM_PATHS) {
+      const card = document.createElement('article');
+      card.className = 'row';
+      const title = document.createElement('strong');
+      title.textContent = pathInfo.label;
+      const tag = document.createElement('em');
+
+      const hasError = input?.[pathInfo.key]?.status !== 'resolved' || pathInfo.errorCodes.includes(audit.code);
+      const hasConflict = audit.code === 'CONTEXT_MISMATCH';
+      tag.className = hasError || hasConflict ? 'badge warn' : 'badge';
+      tag.textContent = hasConflict ? '待对齐' : (hasError ? '待核实' : '已确认');
+
+      card.append(title, tag);
+      pathsEl.append(card);
+    }
+  }
+
+  function loadSelectedScenario() {
+    const sampleData = scenario(byId('pick').selectedIndex);
+    byId('json').value = JSON.stringify(sampleData, null, 2);
+    byId('error').textContent = '';
+    renderResult(sampleData);
+  }
+
+  byId('pick').onchange = loadSelectedScenario;
+  byId('reset').onclick = loadSelectedScenario;
+
+  byId('json').oninput = () => {
+    renderResult({ action: 'draft' });
+    byId('error').textContent = '输入已修改，请点击“重新核对”。';
+  };
+
+  byId('run').onclick = () => {
+    try {
+      const parsed = JSON.parse(byId('json').value);
+      byId('error').textContent = '';
+      renderResult(parsed);
+    } catch {
+      renderResult({ action: 'draft' });
+      byId('error').textContent = 'JSON 格式无效，已清空旧结果。';
+    }
+  };
+
+  byId('copy').onclick = async () => {
+    const copyBtn = byId('copy');
+    try {
+      await navigator.clipboard.writeText(byId('draft').textContent);
+      copyBtn.textContent = '已复制';
+    } catch {
+      window.getSelection().selectAllChildren(byId('draft'));
+      copyBtn.textContent = '请手动复制';
+    }
+  };
+
+  loadSelectedScenario();
+})();
+  </script>
+</body>
+</html>
