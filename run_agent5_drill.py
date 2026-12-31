@@ -1,4 +1,4 @@
-"""成员 D 何炎锋 · 在 Agent 4 已成功的前提下逐案注入故障，验证 Agent 5。"""
+"""在 Agent 4 已成功的前提下逐案注入故障，验证 Agent 5。"""
 from __future__ import annotations
 
 from copy import deepcopy
@@ -72,7 +72,7 @@ def drill():
 
 if __name__ == "__main__":
     evidence = drill()
-    print("Agent 5 独立复核 · 成员 D 何炎锋")
+    print("Agent 5 独立复核 · 故障注入与正常对照")
     for name, rule in evidence:
         print(f"已拦截  {name}  [{rule}]")
     print(f"合成演练通过，故障拦截 {len(evidence)}/{len(FAULTS)}，正常对照放行 2/2。")

@@ -8,12 +8,6 @@
 
 ![E1001 的工作台初核界面](docs/workbench.png)
 
-## Agent 5 如何发现一份看起来正确的错单
-
-**成员 D · 何炎锋** 负责出稿前的独立复核。即使 Agent 4 返回成功、条目与正文相互吻合，仍可能整张单子都用了错误版本。Agent 5 从清单、材料元数据、调动记录和人工核数重新推导应补集合，并逐字核对草稿。未决或校验失败时，工作台只保留内部原因，禁止下载不完整的草稿。
-
-运行 `python3 run_agent5_drill.py` 可复现 **12 个故障全部拦截、2 个正常对照全部放行** 的合成演练。可直接查看 [何炎锋的技术分工与答辩演示](docs/07-成员D何炎锋与Agent5.md)、[复核算法](skills/review.py) 和 [专项测试](eval/test_agent5_independent_review.py)。
-
 ## 现场走一遍 E1001
 
 1. 打开“版本对照”。调动前的依据为 SH-2025.2，苏州入职当日适用 SZ-2026.1。证件照由 2 张改为 4 张，社保记录从近 3 个月变成近 6 个月。切换对照表只做分析。
@@ -45,6 +39,7 @@ python3 workbench.py
 ```
 
 - `run_demo.py` 实时执行原始六人，结果在 `logs/`。工作台构建器另创建三个演练副本，不改原始数据。
+- `run_agent5_drill.py` 模拟草稿生成成功后仍有错漏的情况。[复核模块](skills/review.py) 在合成演练中拦截了 12 个错误样例，放行了 2 个正常对照。
 - `workbench.py` 遍历每案允许的人工操作组合，实际运行五个 Agent，再生成 HTML。浏览器只回放预计算结果。修改合成数据后需重新生成。
 - 自定义演练可复制 `data/` 中四个主 JSON 文件至新目录，然后执行 `python3 workbench.py --data 新目录 --out 新演练.html`。回放对应回执时也要传相同的 `--data 新目录`。自定义模式不追加三个示例。
 - `verify_matrix.py` 在五版清单上穷举 448 个足量可读或缺失的组合，再独立检查 92 个复核状态。用集合覆盖动态规划从当前状态选出 [7 个演示状态](docs/05-回归矩阵.md)，覆盖所定义的演示标签。
@@ -60,7 +55,7 @@ flowchart LR
     B --> R[受限人工核数]
     R --> D[Agent 4 一次告知]
     C --> D
-    D --> V[Agent 5 独立复核 · 何炎锋]
+    D --> V[Agent 5 独立复核]
     V -->|完整一致| N[顾问草稿]
     V -->|未决或不一致| P[正在核实]
 ```
@@ -70,8 +65,8 @@ flowchart LR
 | 组长 马天航 | Agent 1 与地区匹配，编排、契约校验、审计日志三项底座，另含权限闸门与审计倒查 |
 | 成员 A 陆文雨 | Agent 2、材料元数据校验与三态核对，基于 [PR #3](https://github.com/maaath117/fsg-onboarding/pull/3) |
 | 成员 B 陈嘉烨 | Agent 3、变更影响工具，保留主线数量和格式比较，新增调动记录一致性检查 |
-| 成员 C 潘睿祺 | [PR #2](https://github.com/maaath117/fsg-onboarding/pull/2) 提供 Python 草稿核对与独立 JS 演示。集成版补充必交筛选和核实差额 |
-| 成员 D [何炎锋](https://github.com/yengh350-dev) | **[Agent 5 独立复核与质量评估](agents/agent5_independent_review.py)**，负责跨版本证据核对、草稿放行、故障注入、回执重算与工作台联调 |
+| 成员 C 潘睿祺 | Agent 4 一次告知草稿，[PR #2](https://github.com/maaath117/fsg-onboarding/pull/2) 提供 Python 草稿核对与独立 JS 演示。集成版补充必交筛选和核实差额 |
+| 成员 D 何炎锋 | Agent 5 独立复核与质量评估，跨版本复算必交缺项与实际差额，核验草稿正文，负责异常拦截、故障注入及工作台回执重算联调 |
 
 [项目简介与成员分工](docs/04-项目简介与成员分工明细.md) · [案例原文](docs/02-案例原文.md) · [数据字典](data/README.md) · [接口](docs/03-接口与数据约定.md) · [设计决策与答辩](docs/06-设计决策与答辩.md) · [回归矩阵](docs/05-回归矩阵.md)
 

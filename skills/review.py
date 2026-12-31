@@ -1,4 +1,4 @@
-"""成员 D 何炎锋 · Agent 5 独立复核工具包。复算时不调用草稿生成器。"""
+"""Agent 5 独立复核工具包。复算时不调用草稿生成器。"""
 from __future__ import annotations
 
 import re
