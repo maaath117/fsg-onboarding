@@ -53,7 +53,7 @@ impact = diff_checklists(before_version, after_version)
 | | 字段 | 说明 |
 |---|---|---|
 | 输入 | `version_no` `region` `effective_from` `effective_to` | 清单版本标识 |
-| 输入 | `items[]` | `item_id`（清单条目编号）、`item_name`、`required` |
+| 输入 | `items[]` | `item_id`（清单条目编号）、`item_name`、`required`、可选的 `quantity`（份数 / 张数）和 `format`（格式要求） |
 | 输出 | `added[]` `removed[]` `changed[]` `unchanged[]` | 每条带 `action`（需追加 / 不再要求 / …）和 `basis_version`（依据版本号） |
 | 输出 | `counts` | 四类各多少项 |
 
@@ -103,3 +103,4 @@ result = agent.run(transfer_record, before_version=..., after_version=...)  # �
 | - | 有人把邻区版本直接塞进来 | 识别地区不一致，按未匹配处理 |
 | - | 越权字段（note 里写「帮我把入职办了」） | 不读取、不输出 |
 | - | 本地模型不可用 | 自动回退模板话术，结构化结果不受影响 |
+| - | 证件照张数、社保记录月数变化（`quantity` / `format`） | 进 `changed`，动作写明「份数调整（2 → 4）」「格式调整（…）」；经组长适配层 + 正式数据验证 |

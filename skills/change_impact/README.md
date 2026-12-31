@@ -23,7 +23,7 @@ impact = diff_checklists(before_version, after_version)
   "effective_from": "2026-10-01",
   "effective_to": null,
   "items": [
-    {"item_id": "M01", "item_name": "身份证复印件", "required": true}
+    {"item_id": "M01", "item_name": "身份证复印件", "required": true, "quantity": 1, "format": "正反面复印件 1 份"}
   ]
 }
 ```
@@ -45,6 +45,7 @@ impact = diff_checklists(before_version, after_version)
 ## 规则
 
 - 以 `item_id` 为键比对；只在新版里的是「需追加」，只在旧版里的是「不再要求」（表示新地区清单不再要求，**不代表删除员工已交的原件**）。
-- 两版都有的条目逐字段比对 `item_name`、`required`，有差异进 `changed`，否则进 `unchanged`。
+- 两版都有的条目逐字段比对 `item_name`、`required`、`quantity`（份数 / 张数）、`format`（格式要求），有差异进 `changed`，否则进 `unchanged`。`quantity` / `format` 是可选字段，两个版本都没有时视为不变。
+- `changed` 条目的 `changes` 列出每个变化的字段及前后值；`action` 是对应的大白话，如「份数调整（2 → 4）；格式调整（「纸质 2 张」→「纸质 4 张」）」。
 - 每一条输出都带 `basis_version`（依据版本号）。
 - 输入结构不合法（缺版本号、缺条目编号、编号重复）抛 `ChecklistFormatError`。
