@@ -39,8 +39,8 @@ flowchart LR
 | 姓名 | GitHub | 角色 |
 |---|---|---|
 | 马天航 | [@maaath117](https://github.com/maaath117) | 组长 · 底座 + Agent 1 地区清单匹配 |
-| 陈嘉烨 | [@Fr4nk-ciuu](https://github.com/Fr4nk-ciuu) | 成员 B · Agent 3 变更影响（已合并接入） |
-| 陆文雨 | [@Emily-0717](https://github.com/Emily-0717) | Agent 2 材料核对（PR #1 待接入） |
+| 陈嘉烨 | [@Fr4nk-ciuu](https://github.com/Fr4nk-ciuu) | 成员 B · Agent 3 变更影响（已合并接入，含 quantity/format 扩展） |
+| 陆文雨 | [@Emily-0717](https://github.com/Emily-0717) | 成员 A · Agent 2 材料核对（已合并接入） |
 | 潘睿祺 | [@panruiqi81](https://github.com/panruiqi81) | 成员 C · Agent 4 一次告知草稿（PR #2 待接入） |
 | 何炎锋 | [@yengh350-dev](https://github.com/yengh350-dev) | 待认领 |
 
@@ -62,7 +62,7 @@ fsg-onboarding/
 ├─ run_demo.py     组长部分联调入口（跑 6 个合成员工）
 ├─ run_governance_drill.py  治理演练（越权拦截 / 版本未决短路 / 未决降级 / 人工改判 + 审计倒查）
 ├─ docs/           01 开题与分工 · 02 案例原文 · 03 接口与数据约定
-├─ agents/         4 个 Agent（agent1 已实现；agent2/3/4 占位待成员替换）+ contracts.py 四路契约
+├─ agents/         4 个 Agent（agent1/2/3 已实现；agent4 占位待成员 C 转 Python 接入）+ contracts.py 四路契约
 ├─ skills/         7 个自研 skill + 组长底座（orchestrator / contract_validator / audit_logger / intent_guard / audit_trace / region_checklist_match）
 ├─ data/           合成数据 + README 数据字典（清单版本表 / 员工 / 材料包 / 调动记录）
 ├─ eval/           回归用例（test_lead.py 组长部分 34 条）
@@ -92,7 +92,8 @@ fsg-onboarding/
 - [x] 组长部分：底座三件套（编排调度器 / 委托契约校验器 / 审计日志器）+ Agent 1 地区清单匹配
 - [x] 组长治理层：权限闸门 `skills/intent_guard.py`（越权拒绝 + 审计）+ 人工改判记录 `AuditLogger.record_override` + 审计倒查 `skills/audit_trace.py`
 - [x] 成员 B：Agent 3 变更影响（`agents/member_b/` + `skills/change_impact/`，已合并；组长在 `agents/agent3_change_impact.py` 加适配层接入）
-- [ ] 成员 A：Agent 2 材料核对（替换 `agents/agent2_material_check.py`）
+- [x] 成员 A：Agent 2 材料核对（`agents/agent2_material_check.py` → `agents/member_a/` + `skills/material_check.py`，PR #3 已接入）
+- [x] 成员 B：Agent 3 比对字段扩展 quantity / format（`feat/member-b-compare-fields` 已接入，自测 33 条）
 - [ ] 成员 C：Agent 4 一次告知草稿（替换 `agents/agent4_notice_draft.py`）
 - [ ] 全链路 `notice_ready` + 回归用例补全
 - [x] 治理演练（越权 / 版本错 / 未决项）+ 审计倒查演示（`run_governance_drill.py`）
@@ -106,8 +107,9 @@ fsg-onboarding/
 python run_demo.py                                              # 跑 6 个合成员工：路由 / 短路 / 降级 / 审计日志
 python run_governance_drill.py                                  # 治理演练：越权拦截 / 版本未决 / 未决降级 / 人工改判 + 倒查
 python -m skills.audit_trace logs/audit.jsonl --employee E1001  # 按员工倒查审计日志（可选 --out 写 Markdown）
-python -m unittest discover -s eval -p "test_*.py" -v           # 主链路回归用例（34 条）
-python -m unittest discover -s agents/member_b/tests -t . -v    # 成员 B 变更影响工具包自带用例（25 条）
+python -m unittest discover -s eval -p "test_*.py" -v           # 主链路回归用例（56 条 = 组长 34 + Agent2 22）
+python -m unittest discover -s agents/member_a/tests -t . -v    # 成员 A 材料核对自测（24 条）
+python -m unittest discover -s agents/member_b/tests -t . -v    # 成员 B 变更影响自测（33 条）
 ```
 
-当前状态：Agent 1、Agent 3 已真实实现；Agent 2 / Agent 4 还是占位。所以能锁上版本的员工会走到「正在核实」（成员 A / C 未接入），锁不上的员工直接短路为「待区域确认」——这是设计好的安全行为，不是 bug。
+当前状态：Agent 1 / 2 / 3 已真实实现；Agent 4 还是占位（成员 C 的 PR #2 目前是 Node.js 版，待转 Python 接入）。所以能锁上版本的员工目前走到「正在核实」，锁不上的员工直接短路为「待区域确认」——这是设计好的安全行为，不是 bug。
