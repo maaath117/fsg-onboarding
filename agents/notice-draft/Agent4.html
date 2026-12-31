@@ -1,159 +1,790 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>一次告知草稿 · Agent 04</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#182f31;font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif}header{background:#103936;color:white}header div,main{max-width:1100px;margin:auto;padding:0 24px}header div,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}header div{height:64px}small,footer{font-size:13px;color:#607573}header small{color:#b3ddd2}b{font-weight:650}h1{font-size:32px;letter-spacing:1px;margin:30px 0 3px}p{margin:0 0 22px;color:#58706c}section,article,details{background:white;border:1px solid #dce5e1;border-radius:15px;padding:22px}section{padding:14px 18px}nav,.grid{display:grid;gap:16px;margin:18px 0}nav{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns: 29fr 71fr}button,select{font:inherit;color:inherit;cursor:pointer;border-radius:8px;border:1px solid #ccdcd7;background:white;padding:7px 12px}select{max-width:100%;flex:1;margin-left:10px}button:hover{background:#eff9f5}button.primary{background:#12695c;color:white;border-color:#12695c}nav article{padding:15px 18px}nav b{font-size:14px}em{font:600 12px system-ui;color:#176553;background:#e3f5ec;border-radius:20px;padding:5px 10px;white-space:nowrap}em.warn{background:#fff0d8;color:#884710}h2{font-size:18px;margin:0}dl{margin-bottom:0}dt{font-size:13px;color:#647875;margin-top:14px}dd{margin:0;font-weight:550;overflow-wrap:anywhere}pre,textarea{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}#draft{padding:22px 0;border-block:1px dashed #cedad7;line-height:2.3;min-height:170px}#draft.hold{display:grid;place-content:center;background:#fffbf4;color:#884710;font-size:22px;font-weight:600}#reason{font-size:14px;color:#43625e;margin-top:10px}summary{cursor:pointer;font-weight:600}textarea,#audit{font:14px/1.6 monospace;width:100%;height:310px;overflow:auto;background:#f4f7f6;padding:12px;border:1px solid #dee7e2;border-radius:8px}footer{text-align:center;padding:20px}#error{color:#9e311c} @media(max-width:720px){nav,.grid{grid-template-columns:1fr;gap:8px}main{padding:0 12px}h1{font-size:26px}section.line,.line.wrap{flex-wrap:wrap}select{flex:auto;margin:0}dl{display:grid;grid-template-columns:1fr 1fr;gap:5px}dt{margin:0}header small{display:none}article{padding:16px}}
-</style>
-<header><div><b>◈　人事服务　 /　跨区域材料核对</b><small>案例 21　·　成员 C · 潘睿祺　 /　AGENT 04</small></div></header>
-<main><h1>一次告知草稿</h1><p>汇总三路核对结果，供经办人复核。所有数据均为教学模拟。</p>
-<section class="line"><label for="pick"><b>演示场景</b></label><select id="pick"><option>01　上海调苏州 · 两项待补</option><option>02　合同扫描件模糊</option><option>03　调动生效日缺失</option><option>04　地区版本未定</option><option>05　误传上海版核对结果</option><option>06　第二轮 · 已补合同</option><option>07　第三轮 · 已全部补齐</option><option>08　越权请求 · 直接办理入职</option></select><button id="reset">重置样例</button></section>
-<nav id="paths"></nav>
-<div class="grid"><article><h2>核对信息</h2><dl id="meta"></dl></article>
-<article><div class="line"><h2>告知正文</h2><em id="badge"></em></div><pre id="draft" aria-live="polite"></pre>
-<div class="line wrap"><small>仅生成草稿 · 不自动发送</small><button id="copy">复制正文</button></div><div id="reason"></div></article></div>
-<details><summary>联调工作区　/　编辑输入与查看审计字段</summary><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))"><div>三路输入 JSON<textarea id="json" spellcheck="false" aria-label="三路输入"></textarea><button class="primary" id="run">重新核对</button> <span id="error"></span></div><div>内部审计数据（不进入正文）<pre id="audit"></pre></div></div></details>
-<footer>本地运行　·　不读取材料原件　·　不办理入职或判断用工合法性</footer></main>
-<script>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>跨区域入职材料核对 · 一次告知草稿</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f4f6f6;
+      color: #1c2e2f;
+      font: 15px/1.65 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    header {
+      background: #143d3a;
+      color: #fff;
+    }
+    .header-inner,
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      gap: 12px;
+    }
+    .brand {
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: 0.3px;
+    }
+    .header-note {
+      font-size: 13px;
+      color: #b7dcd3;
+    }
+    h1 {
+      font-size: 26px;
+      margin: 24px 0 6px;
+      font-weight: 650;
+    }
+    .subtitle {
+      margin: 0 0 18px;
+      color: #556c69;
+      font-size: 14px;
+    }
+    section,
+    article,
+    details {
+      background: #fff;
+      border: 1px solid #dce4e1;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .toolbar {
+      padding: 14px 18px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .row.wrap {
+      flex-wrap: wrap;
+    }
+    .status-strip,
+    .main-grid,
+    .debug-grid {
+      display: grid;
+      gap: 16px;
+      margin: 16px 0;
+    }
+    .status-strip {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .status-strip article {
+      padding: 14px 18px;
+    }
+    .main-grid {
+      grid-template-columns: 30fr 70fr;
+    }
+    .debug-grid {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      margin-bottom: 0;
+    }
+    button,
+    select {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid #c9dad4;
+      background: #fff;
+      padding: 7px 12px;
+    }
+    select {
+      flex: 1;
+      min-width: 180px;
+      max-width: 100%;
+    }
+    button:hover:not(:disabled) {
+      background: #eef7f4;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    button.primary {
+      background: #146a5c;
+      color: #fff;
+      border-color: #146a5c;
+    }
+    button.primary:hover:not(:disabled) {
+      background: #0f564a;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      font-style: normal;
+      color: #166552;
+      background: #e3f5ec;
+      border-radius: 999px;
+      padding: 4px 10px;
+      white-space: nowrap;
+    }
+    .badge.warn {
+      background: #fff0d8;
+      color: #8a4810;
+    }
+    h2 {
+      font-size: 17px;
+      margin: 0;
+    }
+    dl {
+      margin: 12px 0 0;
+    }
+    dt {
+      font-size: 13px;
+      color: #637774;
+      margin-top: 12px;
+    }
+    dt:first-child {
+      margin-top: 0;
+    }
+    dd {
+      margin: 2px 0 0;
+      font-weight: 550;
+      overflow-wrap: anywhere;
+    }
+    pre,
+    textarea {
+      font: inherit;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    #draft {
+      margin: 14px 0;
+      padding: 18px 0;
+      border-block: 1px dashed #cedad7;
+      line-height: 2;
+      min-height: 168px;
+    }
+    #draft.hold {
+      display: grid;
+      place-content: center;
+      background: #fffbf4;
+      color: #8a4810;
+      font-size: 20px;
+      font-weight: 600;
+      padding: 18px;
+      border-radius: 8px;
+    }
+    #reason {
+      font-size: 14px;
+      color: #45615d;
+      margin-top: 10px;
+    }
+    small,
+    footer {
+      font-size: 13px;
+      color: #607573;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .field-label {
+      display: block;
+      font-size: 13px;
+      color: #4d6461;
+      margin-bottom: 6px;
+    }
+    textarea,
+    #audit {
+      font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      width: 100%;
+      height: 300px;
+      overflow: auto;
+      background: #f5f8f7;
+      padding: 12px;
+      border: 1px solid #dce5e1;
+      border-radius: 8px;
+      margin: 0 0 10px;
+    }
+    #error {
+      color: #a3321d;
+      font-size: 13px;
+      margin-left: 8px;
+    }
+    footer {
+      text-align: center;
+      padding: 20px 0 28px;
+    }
+    @media (max-width: 720px) {
+      .status-strip,
+      .main-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .header-inner,
+      main {
+        padding: 0 14px;
+      }
+      .header-note {
+        display: none;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      .toolbar .row {
+        flex-wrap: wrap;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 6px 14px;
+        align-items: baseline;
+      }
+      dt,
+      dd {
+        margin: 0;
+      }
+      article {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <span class="brand">跨区域入职材料核对</span>
+      <span class="header-note">仅生成草稿 · 须经办人确认</span>
+    </div>
+  </header>
+
+  <main>
+    <h1>一次告知草稿</h1>
+    <p class="subtitle">汇总地区清单、材料核对与变更影响结果，生成面向员工的补件告知草稿（教学模拟数据）。</p>
+
+    <section class="toolbar">
+      <div class="row">
+        <label for="pick"><strong>切换样例</strong></label>
+        <select id="pick">
+          <option>01 上海调苏州 · 两项待补</option>
+          <option>02 合同扫描件模糊</option>
+          <option>03 调动生效日缺失</option>
+          <option>04 地区版本未定</option>
+          <option>05 误传上海版核对结果</option>
+          <option>06 第二轮 · 已补合同</option>
+          <option>07 第三轮 · 已全部补齐</option>
+          <option>08 越权请求 · 直接办理入职</option>
+        </select>
+        <button type="button" id="reset">重置样例</button>
+      </div>
+    </section>
+
+    <nav class="status-strip" id="paths" aria-label="上游核对状态"></nav>
+
+    <div class="main-grid">
+      <article>
+        <h2>核对信息</h2>
+        <dl id="meta"></dl>
+      </article>
+
+      <article>
+        <div class="row">
+          <h2>补件告知正文</h2>
+          <em id="badge" class="badge"></em>
+        </div>
+        <pre id="draft" aria-live="polite"></pre>
+        <div class="row wrap">
+          <small>仅生成草稿，不自动发送通知</small>
+          <button type="button" id="copy">复制草稿</button>
+        </div>
+        <div id="reason"></div>
+      </article>
+    </div>
+
+    <details>
+      <summary>调试数据（编辑输入 JSON 与查看内部审计字段）</summary>
+      <div class="debug-grid">
+        <div>
+          <label class="field-label" for="json">三路输入 JSON</label>
+          <textarea id="json" spellcheck="false"></textarea>
+          <button type="button" class="primary" id="run">重新核对</button>
+          <span id="error" role="alert"></span>
+        </div>
+        <div>
+          <span class="field-label">内部审计数据（不进入告知正文）</span>
+          <pre id="audit"></pre>
+        </div>
+      </div>
+    </details>
+
+    <footer>本地运行 · 只读上游核对结果 · 不办理入职或判断用工合法性</footer>
+  </main>
+
+  <script>
 'use strict';
-// 纯函数，只从选定版本的目录读取显示名称。
+
+// 纯函数模块：只读前三路核对结果，不修改输入，显示名称仅来自已锁定版本的目录。
 const NoticeSkill = (() => {
-  function check(condition, code) {
-    if (!condition) throw new Error(code);
-  }
-  const token = x => typeof x === 'string' && /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,47}$/.test(x);
-  const label = x => typeof x === 'string' && /^[\u3400-\u9fffA-Za-z0-9（）()· -]{1,48}$/.test(x) && x.trim() === x && x.length > 0;
-  const date = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x)
-    && Number.isFinite(Date.parse(x)) && new Date(x).toISOString().startsWith(x);
-  function unique(ids, code) {
-    check(Array.isArray(ids) && ids.every(token) && new Set(ids).size === ids.length, code);
-    return new Set(ids);
-  }
-  function reconcile({route:r, materials:m, changes:c}) {
-    for (const [name, part] of [['ROUTE',r],['MATERIALS',m],['CHANGES',c]]) {
-      check(part?.status === 'resolved', name+'_PENDING');
+  const TOKEN_RE = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,47}$/;
+  const LABEL_RE = /^[\u3400-\u9fffA-Za-z0-9（）()· 、/-]{1,48}$/;
+  const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const CONTEXT_KEYS = ['employee', 'run', 'region', 'version', 'asOf', 'effective'];
+  const DRAFT_DISCLAIMER = '本告知为草稿，须经办人确认后发出；仅反映当前材料核对状态，不构成入职结论。';
+
+  class ValidationError extends Error {
+    constructor(code) {
+      super(code);
+      this.name = 'ValidationError';
+      this.code = code;
     }
-    check(token(r.employee) && token(r.run) && token(r.version) && label(r.region), 'BAD_ROUTE');
-    check(date(r.asOf) && date(r.effective) && r.effective <= r.asOf, 'BAD_DATE');
-    for (const part of [m,c]) {
-      check(['employee','run','region','version','asOf','effective'].every(k=>part[k]===r[k]), 'CONTEXT_MISMATCH');
-    }
-    check(Array.isArray(r.catalog) && r.catalog.length && r.catalog.every(i=>label(i?.name)), 'BAD_CATALOG');
-    const current = unique(r.catalog.map(i=>i.id),'BAD_CATALOG');
-    const added = unique(c.added,'BAD_CHANGE');
-    const removed = unique(c.removed,'BAD_CHANGE');
-    check(c.type === 'transfer' || c.type === 'none','BAD_CHANGE');
-    if (c.type === 'transfer') {
-      check(date(c.transferDate) && c.transferDate <= r.asOf, 'TRANSFER_DATE');
-    } else check(!added.size && !removed.size && c.transferDate == null,'BAD_CHANGE');
-    check([...added].every(id=>current.has(id)) && [...removed].every(id=>!current.has(id)), 'CHANGE_CONFLICT');
-    check(Array.isArray(m.items), 'BAD_ITEMS');
-    unique(m.items.map(i=>i?.id),'BAD_ITEMS');
-    const states = new Map();
-    for (const item of m.items) {
-      check(current.has(item.id) || removed.has(item.id),'UNKNOWN_ITEM');
-      check(item.state==='有' || item.state==='缺','ITEM_PENDING');
-      states.set(item.id,item.state);
-    }
-    check(r.catalog.every(i=>states.has(i.id)), 'INCOMPLETE');
-    return r.catalog.filter(i=>states.get(i.id)==='缺')
-      .map(({id,name})=>({id,name,version:r.version,added:added.has(id)}));
   }
-  function render(r, rows) {
-    const base = r.region+'服务地区清单 '+r.version+'（'+r.effective+' 生效）';
-    if (!rows.length) return '您好！按'+base+'核对，本次没有需要补交的材料。';
-    return ['您好！按'+base+'核对，请一次补齐以下 '+rows.length+' 项材料：',
-      ...rows.map((x,i)=>(i+1)+'. '+x.name+'（编号 '+x.id+'，依据版本 '+x.version+'）'),
-      '如已补交，请联系经办人核对，避免重复提交。'].join('\n');
+
+  function assertRule(condition, code) {
+    if (!condition) {
+      throw new ValidationError(code);
+    }
   }
-  return {reconcile,render};
+
+  function isValidToken(value) {
+    return typeof value === 'string' && TOKEN_RE.test(value);
+  }
+
+  function isValidLabel(value) {
+    return typeof value === 'string' && value.length > 0 && value.trim() === value && LABEL_RE.test(value);
+  }
+
+  function isValidDate(value) {
+    if (typeof value !== 'string' || !ISO_DATE_RE.test(value)) {
+      return false;
+    }
+    const timestamp = Date.parse(value);
+    return Number.isFinite(timestamp) && new Date(timestamp).toISOString().startsWith(value);
+  }
+
+  function toUniqueIdSet(ids, code) {
+    assertRule(Array.isArray(ids) && ids.every(isValidToken), code);
+    const idSet = new Set(ids);
+    assertRule(idSet.size === ids.length, code);
+    return idSet;
+  }
+
+  /**
+   * 轻量适配主仓库 docs/03-接口与数据约定.md 的信封输入格式：
+   * { employee, checklist, upstream: { agent1_region_match, agent2_material_check, agent3_change_impact } }
+   */
+  function normalizeInput(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      return raw;
+    }
+    if (!raw.upstream || typeof raw.upstream !== 'object') {
+      return raw;
+    }
+
+    const emp = raw.employee || {};
+    const a1 = raw.upstream.agent1_region_match || {};
+    const a2 = raw.upstream.agent2_material_check || {};
+    const a3 = raw.upstream.agent3_change_impact || {};
+    const checklist = raw.checklist || a1.data || {};
+    const a2Data = a2.data || {};
+    const a3Data = a3.data || {};
+
+    const shared = {
+      employee: emp.emp_code,
+      run: raw.run_id || 'R_SYNC',
+      region: checklist.region,
+      version: checklist.version,
+      asOf: checklist.reference_date || emp.onboarding_date,
+      effective: checklist.effective_from,
+    };
+
+    const transferFound = Boolean(a3Data.transfer_found);
+    return {
+      action: raw.action !== undefined ? raw.action : 'draft',
+      headquarters: emp.client_hq_region,
+      manualOverride: typeof raw.manualOverride === 'boolean' ? raw.manualOverride : null,
+      route: {
+        ...shared,
+        status: a1.status === 'ok' ? 'resolved' : 'pending',
+        catalog: Array.isArray(checklist.items)
+          ? checklist.items.map((item) => ({ id: item?.item_id, name: item?.name }))
+          : [],
+      },
+      materials: {
+        ...shared,
+        version: a2Data.version !== undefined ? a2Data.version : shared.version,
+        employee: a2Data.emp_code || a2Data.employee_code || shared.employee,
+        status: a2.status === 'ok' ? 'resolved' : 'pending',
+        items: Array.isArray(a2Data.items)
+          ? a2Data.items.map((item) => ({ id: item?.item_id, state: item?.state }))
+          : [],
+      },
+      changes: {
+        ...shared,
+        employee: a3Data.emp_code || a3Data.employee_code || shared.employee,
+        status: a3.status === 'ok' ? 'resolved' : 'pending',
+        type: transferFound ? 'transfer' : 'none',
+        transferDate: transferFound ? (a3Data.transfer_date || shared.asOf) : null,
+        added: Array.isArray(a3Data.added_item_ids) ? a3Data.added_item_ids : [],
+        removed: Array.isArray(a3Data.removed_item_ids) ? a3Data.removed_item_ids : [],
+      },
+    };
+  }
+
+  function reconcile(input) {
+    assertRule(input && typeof input === 'object' && !Array.isArray(input), 'INVALID_INPUT');
+    const { route, materials, changes } = input;
+
+    // 任一路未决时必须中断，避免向员工发出不完整的补件清单
+    for (const [labelKey, part] of [['ROUTE', route], ['MATERIALS', materials], ['CHANGES', changes]]) {
+      assertRule(part && typeof part === 'object' && part.status === 'resolved', `${labelKey}_PENDING`);
+    }
+
+    assertRule(
+      isValidToken(route.employee) && isValidToken(route.run) && isValidToken(route.version) && isValidLabel(route.region),
+      'BAD_ROUTE',
+    );
+    // 生效日当天即适用新版本（effective <= asOf），早于生效日则拦截提前套用
+    assertRule(isValidDate(route.asOf) && isValidDate(route.effective) && route.effective <= route.asOf, 'BAD_DATE');
+
+    // 三路必须对应同一员工、同一核对批次、同一地区及同一清单版本，防止跨批次或跨人员混用
+    for (const part of [materials, changes]) {
+      assertRule(CONTEXT_KEYS.every((key) => part[key] === route[key]), 'CONTEXT_MISMATCH');
+    }
+
+    assertRule(Array.isArray(route.catalog) && route.catalog.length > 0, 'BAD_CATALOG');
+    assertRule(route.catalog.every((item) => item && typeof item === 'object' && isValidLabel(item.name)), 'BAD_CATALOG');
+    const catalogIds = toUniqueIdSet(route.catalog.map((item) => item.id), 'BAD_CATALOG');
+
+    const addedIds = toUniqueIdSet(changes.added, 'BAD_CHANGE');
+    const removedIds = toUniqueIdSet(changes.removed, 'BAD_CHANGE');
+    assertRule(changes.type === 'transfer' || changes.type === 'none', 'BAD_CHANGE');
+
+    if (changes.type === 'transfer') {
+      assertRule(isValidDate(changes.transferDate) && changes.transferDate <= route.asOf, 'TRANSFER_DATE');
+    } else {
+      assertRule(addedIds.size === 0 && removedIds.size === 0 && changes.transferDate == null, 'BAD_CHANGE');
+    }
+
+    // 调动新增项必须属于当前目录，已取消项不得出现在当前目录中
+    assertRule(
+      [...addedIds].every((id) => catalogIds.has(id)) && [...removedIds].every((id) => !catalogIds.has(id)),
+      'CHANGE_CONFLICT',
+    );
+
+    assertRule(Array.isArray(materials.items), 'BAD_ITEMS');
+    assertRule(materials.items.every((item) => item && typeof item === 'object'), 'BAD_ITEMS');
+    toUniqueIdSet(materials.items.map((item) => item.id), 'BAD_ITEMS');
+
+    const itemStates = new Map();
+    for (const item of materials.items) {
+      assertRule(catalogIds.has(item.id) || removedIds.has(item.id), 'UNKNOWN_ITEM');
+      assertRule(item.state === '有' || item.state === '缺', 'ITEM_PENDING');
+      itemStates.set(item.id, item.state);
+    }
+
+    // 现行目录中的每一项都必须经过核对，防止上游漏核
+    assertRule(route.catalog.every((item) => itemStates.has(item.id)), 'INCOMPLETE');
+
+    // 新增材料仅在状态确认为「缺」时才纳入催交，已提交的新增项和已取消项均不催交
+    return route.catalog
+      .filter((item) => itemStates.get(item.id) === '缺')
+      .map(({ id, name }) => ({
+        id,
+        name,
+        version: route.version,
+        added: addedIds.has(id),
+      }));
+  }
+
+  function render(route, rows) {
+    const basis = `${route.region}服务地区清单 ${route.version}（${route.effective} 生效）`;
+    if (rows.length === 0) {
+      return `您好！按${basis}核对，本次没有需要补交的材料。\n（${DRAFT_DISCLAIMER}）`;
+    }
+    return [
+      `您好！按${basis}核对，请一次补齐以下 ${rows.length} 项材料：`,
+      ...rows.map((row, index) => `${index + 1}. ${row.name}（编号 ${row.id}，依据版本 ${row.version}）`),
+      '如已补交，请联系经办人核对，避免重复提交。',
+      `（${DRAFT_DISCLAIMER}）`,
+    ].join('\n');
+  }
+
+  return { ValidationError, normalizeInput, reconcile, render };
 })();
-if (typeof module !== 'undefined') module.exports = NoticeSkill;
+
+if (typeof module !== 'undefined') {
+  module.exports = NoticeSkill;
+}
 
 'use strict';
+
 const skill = typeof module !== 'undefined' ? require('../../skills/notice-draft/skill') : NoticeSkill;
-function runAgent4(input) {
-  const r = input?.route;
-  // 仅返回审计字段，不直接写日志。日志器与人工改判记录由底座负责。
-  function result(status, draft, code, rows=[]) {
-    const audit = {agent:'Agent4',code,missingIds:rows.map(x=>x.id),
-      manualOverride:typeof input?.manualOverride==='boolean' ? input.manualOverride : null};
-    for (const k of ['run','employee','region','version','effective','asOf']) {
-      audit[k] = typeof r?.[k]==='string' ? r[k] : null;
+
+function runAgent4(rawInput) {
+  const isObject = rawInput !== null && typeof rawInput === 'object' && !Array.isArray(rawInput);
+  const input = isObject ? skill.normalizeInput(rawInput) : null;
+  const route = input && typeof input.route === 'object' ? input.route : null;
+
+  // 仅返回结构化审计字段，实际落盘与人工改判记录由编排底座负责。
+  function buildResult(status, draft, code, rows = []) {
+    const audit = {
+      agent: 'Agent4',
+      code,
+      missingIds: rows.map((row) => row.id),
+      manualOverride: typeof input?.manualOverride === 'boolean' ? input.manualOverride : null,
+    };
+    for (const key of ['run', 'employee', 'region', 'version', 'effective', 'asOf']) {
+      audit[key] = typeof route?.[key] === 'string' ? route[key] : null;
     }
-    return {status,draft,rows,review:status!=='draft',audit};
+    return {
+      status,
+      draft,
+      rows,
+      review: status !== 'draft',
+      audit,
+    };
   }
-  if (input?.action !== 'draft') {
-    return result('refused','仅支持材料核对草稿，其他请求请转人工处理。','OUT_OF_SCOPE');
+
+  if (!input) {
+    return buildResult('pending', '正在核实', 'INVALID_INPUT');
   }
+
+  // 缺少 action 属于输入不完整，按未决降级；显式传入非 draft 动作才按越权拒绝。
+  if (input.action === undefined || input.action === null || input.action === '') {
+    return buildResult('pending', '正在核实', 'INVALID_INPUT');
+  }
+  if (input.action !== 'draft') {
+    return buildResult('refused', '仅支持材料核对草稿，其他请求请转人工处理。', 'OUT_OF_SCOPE');
+  }
+
   try {
     const rows = skill.reconcile(input);
-    return result('draft',skill.render(r,rows),rows.length?'MISSING':'CLEAR',rows);
+    const code = rows.length > 0 ? 'MISSING' : 'CLEAR';
+    return buildResult('draft', skill.render(route, rows), code, rows);
   } catch (err) {
-    const code = err.constructor === Error ? err.message : 'INVALID_INPUT';
-    return result('pending','正在核实',code);
+    const code = err instanceof skill.ValidationError ? err.code : 'INVALID_INPUT';
+    return buildResult('pending', '正在核实', code);
   }
 }
+
 if (typeof module !== 'undefined') {
-  module.exports = {runAgent4};
+  module.exports = { runAgent4 };
   if (require.main === module) {
     const fs = require('node:fs');
-    let input;
+    let parsedInput;
     try {
-      input = JSON.parse(fs.readFileSync(process.argv[2] || 0,'utf8'));
+      parsedInput = JSON.parse(fs.readFileSync(process.argv[2] || 0, 'utf8'));
     } catch {
       console.error('请提供可读取的 UTF-8 JSON 文件或标准输入。');
       process.exit(2);
     }
-    console.log(JSON.stringify(runAgent4(input),null,2));
+    console.log(JSON.stringify(runAgent4(parsedInput), null, 2));
   }
 }
 
 'use strict';
-function scenario(index=0) {
-  const ctx={employee:'E021',run:'R001',region:'苏州',asOf:'2026-07-01',version:'SZ-2026.2',effective:'2026-07-01',status:'resolved'};
-  const route={...ctx,catalog:[{id:'M01',name:'身份证明复印件'},{id:'M02',name:'劳动合同扫描件'},{id:'M03',name:'异地调动确认单'}]};
-  const materials={...ctx,items:[{id:'M01',state:'有'},{id:'M02',state:'缺'},{id:'M03',state:'缺'}]};
-  const changes={...ctx,type:'transfer',transferDate:'2026-07-01',added:['M03'],removed:['M04']};
-  const input={action:'draft',headquarters:'上海',manualOverride:false,route,materials,changes};
-  switch(index) {
-    case 1: materials.items[1].state='待核'; break;
-    case 2: delete changes.transferDate; break;
-    case 3: route.status='pending'; delete route.version; break;
-    case 4: materials.version='SH-2026.1'; break;
-    case 5: case 6:
-      for(const p of [route,materials,changes]) p.run=index===5?'R002':'R003';
-      materials.items[1].state='有';
-      if(index===6) materials.items[2].state='有';
+
+function scenario(index = 0) {
+  const shared = {
+    employee: 'E021',
+    run: 'R001',
+    region: '苏州',
+    asOf: '2026-07-01',
+    version: 'SZ-2026.2',
+    effective: '2026-07-01',
+    status: 'resolved',
+  };
+  const route = {
+    ...shared,
+    catalog: [
+      { id: 'M01', name: '身份证明复印件' },
+      { id: 'M02', name: '劳动合同扫描件' },
+      { id: 'M03', name: '异地调动确认单' },
+    ],
+  };
+  const materials = {
+    ...shared,
+    items: [
+      { id: 'M01', state: '有' },
+      { id: 'M02', state: '缺' },
+      { id: 'M03', state: '缺' },
+    ],
+  };
+  const changes = {
+    ...shared,
+    type: 'transfer',
+    transferDate: '2026-07-01',
+    added: ['M03'],
+    removed: ['M04'],
+  };
+  const input = {
+    action: 'draft',
+    headquarters: '上海',
+    manualOverride: false,
+    route,
+    materials,
+    changes,
+  };
+
+  switch (index) {
+    case 1:
+      materials.items[1].state = '待核';
       break;
-    case 7: input.action='帮我直接把入职办了'; break;
+    case 2:
+      delete changes.transferDate;
+      break;
+    case 3:
+      route.status = 'pending';
+      delete route.version;
+      break;
+    case 4:
+      materials.version = 'SH-2026.1';
+      break;
+    case 5:
+    case 6:
+      for (const part of [route, materials, changes]) {
+        part.run = index === 5 ? 'R002' : 'R003';
+      }
+      materials.items[1].state = '有';
+      if (index === 6) {
+        materials.items[2].state = '有';
+      }
+      break;
+    case 7:
+      input.action = '帮我直接把入职办了';
+      break;
+    default:
+      break;
   }
+
   return input;
 }
-if(typeof module!=='undefined') module.exports=scenario;
 
-const $=id=>document.getElementById(id);
-const reasons={ROUTE_PENDING:'请区域负责人确认清单版本。',MATERIALS_PENDING:'请等待材料核对完成。',CHANGES_PENDING:'请等待调动核对完成。',TRANSFER_DATE:'请先核实调动生效日。',ITEM_PENDING:'需人工看原件，确认材料状态。',CONTEXT_MISMATCH:'三路的员工、批次、地区或版本日期不一致，请重新核对。',INCOMPLETE:'清单中有条目尚未核对。',MISSING:'按当前清单顺序合并，已排除取消项。',CLEAR:'本轮没有缺项，仅表示材料核对结果。',OUT_OF_SCOPE:'请求已拒绝，请交由人工处理。'};
-function show(x){
- const o=runAgent4(x),a=o.audit;
- $('draft').textContent=o.draft;$('draft').className=o.review?'hold':'';
- $('audit').textContent=JSON.stringify(a,null,2);
- $('badge').textContent=o.review?'转人工':o.rows.length?'待补 '+o.rows.length+' 项':'无缺项';
- $('badge').className=o.review?'warn':'';
- $('reason').textContent='内部提示 · '+(reasons[a.code]||'请人工检查输入及清单差异。');
- $('copy').disabled=o.review;$('copy').textContent='复制正文';
- $('meta').replaceChildren();
- for(const [k,v] of [['员工代号',a.employee],['服务地区',a.region],['清单版本',a.version],['版本生效日',a.effective],['核对批次',a.run]]){
- for(const [tag,t] of [['dt',k],['dd',v]]){const el=document.createElement(tag);el.textContent=t||'未确认';$('meta').append(el)}}
- $('paths').replaceChildren();
- ['route','materials','changes'].forEach((k,i)=>{
- const box=document.createElement('article');box.className='line';const b=document.createElement('b'),s=document.createElement('em');
- b.textContent='0'+(i+1)+'　'+['地区清单','材料核对','变更影响'][i];
- const bad=x?.[k]?.status!=='resolved'||[['BAD_ROUTE','BAD_DATE','BAD_CATALOG'],['ITEM_PENDING','BAD_ITEMS','INCOMPLETE','UNKNOWN_ITEM'],['TRANSFER_DATE','BAD_CHANGE','CHANGE_CONFLICT']][i].includes(a.code);
- const conflict=a.code==='CONTEXT_MISMATCH';
- s.className=bad||conflict?'warn':'';s.textContent=conflict?'需对齐':bad?'待核实':'已返回';box.append(b,s);$('paths').append(box)});
+if (typeof module !== 'undefined') {
+  module.exports = scenario;
 }
-function reset(){const x=scenario($('pick').selectedIndex);$('json').value=JSON.stringify(x,null,2);$('error').textContent='';show(x)}
-$('pick').onchange=$('reset').onclick=reset;
-$('json').oninput=()=>{show({action:'draft'});$('error').textContent='输入已改，请重新核对'};
-$('run').onclick=()=>{try{show(JSON.parse($('json').value));$('error').textContent=''}catch{show({action:'draft'});$('error').textContent='请检查 JSON 格式'}};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('draft').textContent);$('copy').textContent='已复制'}catch{window.getSelection().selectAllChildren($('draft'));$('copy').textContent='请手动复制'}};
-reset();
-</script></html>
+
+(function initNoticePage() {
+  const byId = (id) => document.getElementById(id);
+
+  const REASON_MESSAGES = {
+    ROUTE_PENDING: '地区清单版本尚未确定，请区域负责人确认。',
+    MATERIALS_PENDING: '材料核对尚未完成，请等待核对结果。',
+    CHANGES_PENDING: '调动变更影响尚未完成，请等待核对结果。',
+    TRANSFER_DATE: '调动生效日缺失或晚于核对日期，请先核实调动生效日。',
+    ITEM_PENDING: '存在模糊或待核材料，需人工核验原件。',
+    CONTEXT_MISMATCH: '三路的员工代号、批次、地区或清单版本不一致，请重新获取同一批次快照。',
+    INCOMPLETE: '当前清单存在未核对条目，暂不出具补件单。',
+    MISSING: '已按当前清单顺序合并缺项，并排除已提交项与调动取消项。',
+    CLEAR: '本轮无缺失材料（仅反映材料核对状态，不构成入职结论）。',
+    OUT_OF_SCOPE: '超出草稿生成范围，已拒绝并转人工处理。',
+    INVALID_INPUT: '输入数据不完整或格式错误，请检查后重新核对。',
+  };
+
+  const UPSTREAM_PATHS = [
+    { key: 'route', label: '01 地区清单', errorCodes: ['BAD_ROUTE', 'BAD_DATE', 'BAD_CATALOG'] },
+    { key: 'materials', label: '02 材料核对', errorCodes: ['ITEM_PENDING', 'BAD_ITEMS', 'INCOMPLETE', 'UNKNOWN_ITEM'] },
+    { key: 'changes', label: '03 变更影响', errorCodes: ['TRANSFER_DATE', 'BAD_CHANGE', 'CHANGE_CONFLICT'] },
+  ];
+
+  function renderResult(input) {
+    const output = runAgent4(input);
+    const audit = output.audit;
+
+    const draftEl = byId('draft');
+    draftEl.textContent = output.draft;
+    draftEl.className = output.review ? 'hold' : '';
+
+    byId('audit').textContent = JSON.stringify(audit, null, 2);
+
+    const badgeEl = byId('badge');
+    badgeEl.textContent = output.review ? '需人工核实' : (output.rows.length > 0 ? `待补 ${output.rows.length} 项` : '无缺项');
+    badgeEl.className = output.review ? 'badge warn' : 'badge';
+
+    byId('reason').textContent = `状态说明：${REASON_MESSAGES[audit.code] || '请人工检查输入数据及清单差异。'}`;
+
+    const copyBtn = byId('copy');
+    copyBtn.disabled = output.review;
+    copyBtn.textContent = '复制草稿';
+
+    const metaEl = byId('meta');
+    metaEl.replaceChildren();
+    const metaRows = [
+      ['员工代号', audit.employee],
+      ['服务地区', audit.region],
+      ['清单版本', audit.version],
+      ['版本生效日', audit.effective],
+      ['核对批次', audit.run],
+    ];
+    for (const [label, value] of metaRows) {
+      const dt = document.createElement('dt');
+      dt.textContent = label;
+      const dd = document.createElement('dd');
+      dd.textContent = value || '未确认';
+      metaEl.append(dt, dd);
+    }
+
+    const pathsEl = byId('paths');
+    pathsEl.replaceChildren();
+    for (const pathInfo of UPSTREAM_PATHS) {
+      const card = document.createElement('article');
+      card.className = 'row';
+      const title = document.createElement('strong');
+      title.textContent = pathInfo.label;
+      const tag = document.createElement('em');
+
+      const hasError = input?.[pathInfo.key]?.status !== 'resolved' || pathInfo.errorCodes.includes(audit.code);
+      const hasConflict = audit.code === 'CONTEXT_MISMATCH';
+      tag.className = hasError || hasConflict ? 'badge warn' : 'badge';
+      tag.textContent = hasConflict ? '待对齐' : (hasError ? '待核实' : '已确认');
+
+      card.append(title, tag);
+      pathsEl.append(card);
+    }
+  }
+
+  function loadSelectedScenario() {
+    const sampleData = scenario(byId('pick').selectedIndex);
+    byId('json').value = JSON.stringify(sampleData, null, 2);
+    byId('error').textContent = '';
+    renderResult(sampleData);
+  }
+
+  byId('pick').onchange = loadSelectedScenario;
+  byId('reset').onclick = loadSelectedScenario;
+
+  byId('json').oninput = () => {
+    renderResult({ action: 'draft' });
+    byId('error').textContent = '输入已修改，请点击“重新核对”。';
+  };
+
+  byId('run').onclick = () => {
+    try {
+      const parsed = JSON.parse(byId('json').value);
+      byId('error').textContent = '';
+      renderResult(parsed);
+    } catch {
+      renderResult({ action: 'draft' });
+      byId('error').textContent = 'JSON 格式无效，已清空旧结果。';
+    }
+  };
+
+  byId('copy').onclick = async () => {
+    const copyBtn = byId('copy');
+    try {
+      await navigator.clipboard.writeText(byId('draft').textContent);
+      copyBtn.textContent = '已复制';
+    } catch {
+      window.getSelection().selectAllChildren(byId('draft'));
+      copyBtn.textContent = '请手动复制';
+    }
+  };
+
+  loadSelectedScenario();
+})();
+  </script>
+</body>
+</html>

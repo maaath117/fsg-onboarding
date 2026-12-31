@@ -1,18 +1,63 @@
-// 在 Node VM 中执行实际 HTML 的内联脚本，模拟页面事件，不测试 CSS 布局。
-const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const html=fs.readFileSync(__dirname+'/../../agents/notice-draft/Agent4.html','utf8');
-const element=()=>({selectedIndex:0,append(){},replaceChildren(){}});
-const els=Object.fromEntries([...html.matchAll(/ id="(\w+)"/g)].map(m=>[m[1],element()]));
-vm.runInNewContext(html.split('<script>')[1].split('</script>')[0],{document:{getElementById:id=>els[id],createElement:element}});
-for(let i=0;i<8;i++){
- els.pick.selectedIndex=i;els.pick.onchange();
- const o=require('../../agents/notice-draft/agent4').runAgent4(require('../../data/notice-draft/'+i+'.json'));
- assert.equal(els.draft.textContent,o.draft);assert.equal(els.copy.disabled,o.review);
- assert.deepEqual(JSON.parse(els.audit.textContent),o.audit);
+'use strict';
+
+// 在 Node VM 中执行构建后的 Agent4.html 内联脚本，验证 8 组样例、编辑清空与异常恢复逻辑。
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const { runAgent4 } = require('../../agents/notice-draft/agent4');
+
+const htmlPath = path.resolve(__dirname, '../../agents/notice-draft/Agent4.html');
+const html = fs.readFileSync(htmlPath, 'utf8');
+
+function createMockElement() {
+  return {
+    selectedIndex: 0,
+    disabled: false,
+    textContent: '',
+    value: '',
+    className: '',
+    append() {},
+    replaceChildren() {},
+  };
 }
-els.pick.selectedIndex=0;els.reset.onclick();
-const valid=els.json.value;
-els.json.value='{';els.json.oninput();assert.equal(els.draft.textContent,'正在核实');
-els.run.onclick();assert.equal(els.draft.textContent,'正在核实');
-els.json.value=valid;els.run.onclick();assert.match(els.draft.textContent,/M03/);
-console.log('页面脚本模拟通过：8 个样例、编辑清空、格式错误及恢复。');
+
+const elements = Object.fromEntries(
+  [...html.matchAll(/ id="(\w+)"/g)].map((match) => [match[1], createMockElement()]),
+);
+
+const scriptCode = html.split('<script>')[1].split('</script>')[0];
+vm.runInNewContext(scriptCode, {
+  document: {
+    getElementById: (id) => elements[id],
+    createElement: createMockElement,
+  },
+});
+
+for (let i = 0; i < 8; i += 1) {
+  elements.pick.selectedIndex = i;
+  elements.pick.onchange();
+  const sampleData = require(`../../data/notice-draft/${i}.json`);
+  const expected = runAgent4(sampleData);
+
+  assert.equal(elements.draft.textContent, expected.draft);
+  assert.equal(elements.copy.disabled, expected.review);
+  assert.deepEqual(JSON.parse(elements.audit.textContent), expected.audit);
+}
+
+elements.pick.selectedIndex = 0;
+elements.reset.onclick();
+const validJson = elements.json.value;
+
+elements.json.value = '{';
+elements.json.oninput();
+assert.equal(elements.draft.textContent, '正在核实');
+
+elements.run.onclick();
+assert.equal(elements.draft.textContent, '正在核实');
+
+elements.json.value = validJson;
+elements.run.onclick();
+assert.match(elements.draft.textContent, /M03/);
+
+console.log('页面脚本校验通过：8 组样例、编辑清空、JSON 异常降级与恢复一致。');
